@@ -4476,7 +4476,7 @@
       const key = kind + ':' + Object.keys(broken || {}).filter((k) => broken[k]).sort().join(',');
       if (!bossSets[key]) {
         const b = BOSS_BUILD[kind];
-        bossSets[key] = { frames: [volume(b(0, false, broken)), volume(b(1, false, broken))], hurt: b(0, true, broken) };
+        bossSets[key] = tidyAll({ frames: [volume(b(0, false, broken)), volume(b(1, false, broken))], hurt: b(0, true, broken) });
       }
       return bossSets[key];
     };
@@ -4555,7 +4555,63 @@
     art.shop = {};
     for (const k of ['coffee', 'gauge', 'gachamini', 'hammer']) art.shop[k] = softInk(bevel(buildShopProp(k)));
     if (ROW_ERRORS.length) throw new Error('sprite rows:\n' + ROW_ERRORS.join('\n'));
+    // floors and walls keep their low-contrast texture (grass blades, drift lines, sugar grain): tile those, not tidy
+    const keep = new Set([art.bgTile, art.room.walls, art.room.floors]);
+    for (const t of Object.keys(art.themes)) keep.add(art.themes[t].floor);
+    tidyAll(art, keep);
     return art;
+  }
+
+  // Final cleanup on every sprite, learned from Pixeline (vurglepuddle.github.io/raster_to_pixel): the effect passes
+  // (bevel, volume, softInk, rimLight) mix() new colours, so a 16x24 maid held ~40 colours and a boss ~245, most of
+  // them near-twins no eye can tell apart. A pixel artist uses one colour per step of a ramp: every colour within
+  // TIDY_MERGE (Oklab) of a more-used one becomes that one, and lone noise pixels (4 neighbours one other colour,
+  // close in lightness, no 8-neighbour of their own colour) take their surroundings. Glints and pupils differ
+  // strongly in lightness and stay. tools/pixel-audit.js measures it (before/after sheet with --fix).
+  const TIDY_MERGE = 0.035;
+  function okl(k) {
+    const L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const r = L(k >> 16), g = L((k >> 8) & 255), b = L(k & 255);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function tidy(pix) {
+    const { w, h, d } = pix;
+    const key = (i) => (d[i * 4 + 3] ? (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2] : -1);
+    const put = (i, k) => { d[i * 4] = k >> 16; d[i * 4 + 1] = (k >> 8) & 255; d[i * 4 + 2] = k & 255; };
+    const count = new Map();
+    for (let i = 0; i < w * h; i++) { const k = key(i); if (k >= 0) count.set(k, (count.get(k) || 0) + 1); }
+    const cols = [...count.keys()].sort((a, b) => count.get(b) - count.get(a));
+    const lab = new Map(cols.map((k) => [k, okl(k)]));
+    const to = new Map();
+    const kept = [];
+    for (const c of cols) {
+      const a = lab.get(c);
+      let best = -1, bd = TIDY_MERGE;
+      for (const k of kept) { const b = lab.get(k); const dd = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (dd < bd) { bd = dd; best = k; } }
+      if (best >= 0) to.set(c, best); else kept.push(c);
+    }
+    for (let i = 0; i < w * h; i++) { const k = key(i); if (to.has(k)) put(i, to.get(k)); }
+    const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : key(y * w + x));
+    const fix = [];
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const k = at(x, y), n = at(x - 1, y);
+      if (k < 0 || n < 0 || n === k || at(x + 1, y) !== n || at(x, y - 1) !== n || at(x, y + 1) !== n) continue;
+      let alone = true;
+      for (let dy = -1; dy <= 1 && alone; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && at(x + dx, y + dy) === k) { alone = false; break; }
+      if (alone && Math.abs(okl(k)[0] - okl(n)[0]) < 0.18) fix.push([y * w + x, n]);
+    }
+    for (const [i, n] of fix) put(i, n);
+    return pix;
+  }
+  function tidyAll(o, seen = new Set()) {
+    if (!o || typeof o !== 'object' || seen.has(o)) return o;
+    seen.add(o);
+    if (o instanceof Pix) return tidy(o);
+    for (const k of Object.keys(o)) tidyAll(o[k], seen);
+    return o;
   }
 
   // lay out a preview sheet (used by tools/preview.js)
