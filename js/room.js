@@ -3267,7 +3267,9 @@
       UI.goldBar(L, 0, E.W - L, 38);
       ctx.drawImage(E.spr.ui.emblem, L + 5, 5);
       ctx.drawImage(E.spr.ui.bunny, L + 6, 23);
-      if (!(this.panel && this.panel.kind === 'diary')) E.art('hud-portrait', UI.CG_ART, L + 18, 3, 112, 32, UI.CG_CROP.face[k]);
+      // the strip is a thin band of the face crop: start it lower so her eyes sit in the upper half, not on the bottom edge
+      const fc = UI.CG_CROP.face[k];
+      if (!(this.panel && this.panel.kind === 'diary')) E.art('hud-portrait', UI.CG_ART, L + 18, 3, 112, 32, [fc[0], fc[1] + 45, fc[2], fc[3], fc[4], fc[5]]);
       E.rect(L + 130, 3, 1, 32, '#f8b000');
       const sx = L + 135;
       const ai = affInfo(k);
