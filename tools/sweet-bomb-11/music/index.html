@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>甜心炸彈 ｜ 原聲音樂室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#50213c;font:16px/1.5 system-ui;background:radial-gradient(#ffcdd740 1px,transparent 2px) 0 0/22px 22px,#50243f}
+main{width:min(94%,780px);margin:4vh auto;background:#fff6e6;border:3px solid #efae83;border-radius:28px;box-shadow:0 10px 0 #310d27;padding:clamp(16px,4vw,36px)}
+header{display:flex;align-items:center;justify-content:space-around;gap:14px}img{width:41%}h1{font-size:clamp(18px,4vw,30px);margin:0}small{letter-spacing:2px;color:#a0465a}
+section{margin:20px 0;background:#f9d8d5;padding:16px;border-radius:22px;text-align:center}audio{display:block;width:100%;margin-top:12px;height:42px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:9px}
+button,a{color:inherit;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
+button{display:flex;align-items:center;gap:10px;border:1px solid #ebb5a6;border-radius:14px;padding:9px;background:#fffdf7;text-align:left}
+button:hover{border-color:#b12d50}button[aria-current=true]{background:#a52951;color:white}
+button span{margin-left:auto;font-size:13px;font-weight:500}i{border-radius:50%;background:radial-gradient(circle,#ffdd90 12%,#68243e 14% 23%,#bf365c 24% 48%,#fff 50% 54%,#f5bf86 56% 60%,#fff 62%);color:transparent;flex:0 0 34px;height:34px;border:1px solid #d6866c}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;color:#9c204d}a:hover{text-decoration:underline}
+</style>
+<main><header><img src="../logo/logo.png" alt="甜心炸彈"><div><small>SWEET BOMB</small><h1>原聲音樂室</h1></div></header>
+<section><strong aria-live="polite">全曲試聽串燒</strong><audio controls preload="metadata" src="Sweet-Bomb-Preview.mp3"></audio></section>
+<nav aria-label="選曲"></nav>
+<footer><a href="../../../">◀ 進入遊戲</a><a href="intro.mp4">序章影片</a><a href="commission.mp4">委託影片</a><a href="Sweet-Bomb-Preview.mp3">試聽串燒</a><a download href="Sweet-Bomb-OST.zip">下載全部 10 首 ↓</a></footer></main>
+<script>
+const songs=[['title','草莓鈴響','主題曲'],['room','兔子窗邊','房間'],['cafe','午後點心車','選單'],['stage','掃帚快遞','戰鬥'],['boss','午夜的發條','頭目戰'],['lullaby','晚安，莓果','晚安'],['clear','閃亮滿分','過關'],['fail','再試一次','失敗'],['intro','回家的燈','序章'],['commission','第一封委託','過場']];
+const player=document.querySelector('audio'),label=document.querySelector('strong');
+songs.forEach(([id,title,scene],n)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<i aria-hidden="true"></i>'+String(n+1).padStart(2,'0')+'　'+title+'<span>'+scene+'</span>';
+ btn.onclick=()=>{
+  document.querySelector('[aria-current]')?.removeAttribute('aria-current');btn.setAttribute('aria-current','true');
+  label.textContent=title+'　·　'+scene;player.src='audio/'+id+'.mp3';player.play();
+ };
+ document.querySelector('nav').append(btn);
+});
+</script></html>

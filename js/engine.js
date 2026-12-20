@@ -85,10 +85,11 @@
   const animReady = new Map(); // animated WebP src -> true once loaded
   function clipFor(src) {
     const m = /(?:^|\/)img\/([^/]+)\.webp$/.exec(src);
-    const a = m && E.animOn !== false && window.ANIM && window.ANIM[m[1]];
+    const a = E.animOn !== false && ((E.extraClips && E.extraClips[src]) || (m && window.ANIM && window.ANIM[m[1]]));
     if (!a) return null;
-    if (alphaVideo) return { video: true, src: 'img/anim/' + m[1] + '.webm', vw: a.vw, vh: a.vh };
-    const w = 'img/anim/' + m[1] + '.anim.webp';
+    const base = a.base || (E.animBase || 'img/anim/') + m[1];
+    if (alphaVideo) return { video: true, src: base + '.webm', vw: a.vw, vh: a.vh, sync: a.sync };
+    const w = base + '.anim.webp';
     if (!animReady.has(w)) {
       animReady.set(w, false);
       const im = new Image();
@@ -157,9 +158,23 @@
       v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
       Object.assign(v.style, { position: 'absolute', pointerEvents: 'none', opacity: '0', transition: 'opacity 0.15s' });
-      v.addEventListener('playing', () => { it._clipReady = v._src; v.style.opacity = '1'; });
+      v.addEventListener('play', () => { v._align = true; });
+      v.addEventListener('playing', () => {
+        if (v._sync && v._align) {
+          v._align = false;
+          for (const other of artLayer.items.values()) {
+            const peer = other._video;
+            if (!peer || peer === v || peer._src !== v._src || peer.paused ||
+                peer.seeking || other._clipReady !== v._src || other.style.display === 'none') continue;
+            if (Math.abs(peer.currentTime - v.currentTime) > 0.045) v.currentTime = peer.currentTime;
+            break;
+          }
+        }
+        it._clipReady = v._src; v.style.opacity = '1';
+      });
       it.appendChild(v);
     }
+    v._sync = clip.sync;
     if (v._src !== clip.src) {
       v._src = clip.src; it._clipReady = null; v.style.opacity = '0';
       v.src = clip.src;

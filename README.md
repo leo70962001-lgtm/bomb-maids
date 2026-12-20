@@ -1,4 +1,6 @@
-# 炸彈女僕 BOMB MAIDS
+# 甜心炸彈 SWEET BOMB
+
+[原聲音樂室](https://leo70962001-lgtm.github.io/bomb-maids/tools/sweet-bomb-11/music/)
 
 炸彈超人玩法 × 女僕育成的點陣圖網頁遊戲。
 

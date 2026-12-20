@@ -8,22 +8,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BOMB MAIDS">
+<meta name="apple-mobile-web-app-title" content="SWEET BOMB">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<title>炸彈女僕 BOMB MAIDS</title>
+<meta name="sweet-bomb-build" content="1d018ad961bd"><title>甜心炸彈 SWEET BOMB</title>
 <meta name="description" content="炸彈超人玩法 × 女僕咖啡廳的點陣圖遊戲">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
   :root {
-    --plum: #2a1b30;
-    --plum-deep: #1a1020;
+    --plum: #1b1933;
+    --plum-deep: #291e38;
     --milk: #ffd9e5;
     --lace: #fff8fc;
-    --cherry: #ec3d5f;
-    --gold: #ffd23f;
+    --cherry: #c33b59;
+    --gold: #ffce70;
     --ink: #cdbfd8;
     --pixel: "DotGothic16", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", monospace;
     color-scheme: dark;
@@ -310,12 +307,22 @@
   @media (prefers-reduced-motion: reduce) {
     .btn.on, #dpad i { transform: none !important; }
   }
-</style>
+body{background-color:#101329;background-image:radial-gradient(ellipse at 48% 30%,#344265 0%,#1a2039 52%,#101124 90%);background-size:cover}
+.apron{border-color:#ffcb88;background-color:#2e2c50;box-shadow:0 0 0 3px #241c37,0 10px 36px #06081cb3}
+.keys{color:#ffe4c1;letter-spacing:.04em}
+#fullscreen,#rotate,#install,#toast{background-color:#252849;color:#ffdfaa;border-color:#b28770}
+#pad .btn.a{background-color:#bb4760}#pad .btn.b{background-color:#346779}#pad .btn.start{background-color:#47405f}
+button:focus-visible{outline:3px solid #99f1e5;outline-offset:3px}
+body{background:radial-gradient(circle at 5px 5px,#ffe6ca15 1px,transparent 2px) 0 0/16px 16px,radial-gradient(ellipse at 48% 25%,#884962,#402443 66%,#261830)}
+.apron{background:#2e1d34;box-shadow:0 0 0 2px #eaba82,0 0 0 5px #382135,0 20px 46px #120a1dc9}
+.apron::before,.apron::after{--lace:#ffdfd1;opacity:.95}.apron{border-radius:10px}
+.keys kbd,#fullscreen,#rotate,#install{background:#44253e;color:#ffebce;border-color:#c08c75}
+#art .art video{transition:none!important}</style>
 
 <div id="holder">
   <div class="apron">
     <div class="screen">
-    <canvas id="screen" tabindex="0" data-i18n-label="炸彈女僕 遊戲畫面，使用方向鍵移動、Z 放炸彈、X 使用特技" aria-label="炸彈女僕 遊戲畫面，使用方向鍵移動、Z 放炸彈、X 使用特技"></canvas>
+    <canvas id="screen" tabindex="0" data-i18n-label="甜心炸彈 遊戲畫面，使用方向鍵移動、Z 放炸彈、X 使用特技" aria-label="甜心炸彈 遊戲畫面，使用方向鍵移動、Z 放炸彈、X 使用特技"></canvas>
     <div id="art" aria-hidden="true"></div>
     </div>
   </div>
@@ -352,16 +359,17 @@
   </div>
 </div>
 
-<script src="js/pixel.js"></script>
-<script src="js/art.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/anim-data.js"></script>
-<script src="js/data.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/lang-ui.js"></script>
-<script src="js/lang-data.js"></script>
-<script src="js/game.js"></script>
-<script src="js/scenes.js"></script>
-<script src="js/room.js"></script>
-<script src="js/main.js"></script>
+<script src="js/pixel.js?v=1d018ad961bd"></script>
+<script src="tools/sweet-bomb-11/trial-art.js?v=1d018ad961bd"></script>
+<script src="js/engine.js?v=1d018ad961bd"></script>
+<script src="js/anim-data.js?v=1d018ad961bd"></script>
+<script src="js/data.js?v=1d018ad961bd"></script>
+<script src="tools/sweet-bomb-11/music/player.js?v=1d018ad961bd"></script>
+<script src="js/i18n.js?v=1d018ad961bd"></script>
+<script src="js/lang-ui.js?v=1d018ad961bd"></script>
+<script src="js/lang-data.js?v=1d018ad961bd"></script>
+<script src="tools/sweet-bomb-11/trial-game.js?v=1d018ad961bd"></script>
+<script src="tools/sweet-bomb-11/wardrobe/v2/sizes.js?v=1d018ad961bd"></script><script src="tools/sweet-bomb-11/scenes.js?v=1d018ad961bd"></script>
+<script src="tools/sweet-bomb-11/logo/live/title.js?v=1d018ad961bd"></script><script src="tools/sweet-bomb-11/salon.js?v=1d018ad961bd"></script><script src="tools/sweet-bomb-11/room.js?v=1d018ad961bd"></script>
+<script src="tools/sweet-bomb-11/ui.js?v=1d018ad961bd"></script><script src="tools/sweet-bomb-11/opening.js?v=1d018ad961bd"></script><script src="tools/sweet-bomb-11/story12/commission.js?v=1d018ad961bd"></script><script src="tools/sweet-bomb-11/city13/letters.js?v=1d018ad961bd"></script><script src="js/main.js?v=1d018ad961bd"></script>
 </html>
