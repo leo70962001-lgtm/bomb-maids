@@ -78,7 +78,11 @@
     const total = WALL_H + S.h * T + 14;
     const wallY = top + Math.floor((areaH - total) / 2);
     // beside the portrait panel the room sits left of centre, closer to her
-    const x0 = Math.floor((E.W / 2) - (S.w * T) / 2);
+    const center = Math.floor((E.W - S.w * T) / 2);
+    // Reserve the tray's footprint, including the projecting corner trim.
+    const open = decorLayout ? 0 : (SC.room?.barAmount || 0);
+    const shift = Math.max(0, E.roomTraySize + 6 - center);
+    const x0 = center - Math.round(shift * open * (2 - open));
     const floorY = wallY + WALL_H;
     return { w: S.w, h: S.h, x0, wallY, floorY, doorX: x0 + Math.floor(S.w / 2) * T - 12, doorY: floorY + S.h * T };
   }
@@ -645,7 +649,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
     { id: 'system', label: '系統' },
     { id: 'decor', label: '佈置' },
   ];
-  function tabRect(i) {return {x:9+53*i,y:39,w:36,h:36}}
+  
   // Berry's skipping rope, one turn every 20 frames of her pose clock (which counts down): over her head at the start,
   // down in front of her, under her feet (angle 0) as she jumps, up behind her
   const ropeAngle = (poseT) => (((200 - poseT) % 20) / 20) * Math.PI * 2;
@@ -675,7 +679,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       this.t = 0;
       this.mode = 'free';
       this.tab = 0;
-      this.barAmount=this.barClosed?0:1;
+      this.barClosed=true;this.barAmount=0;
       this.menu = null;
       this.dialog = null;
       this.anim = null;
@@ -2531,12 +2535,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
 
     // ---------------------------------------------------------------- hit testing & free mode
     hitTest(x, y) {
-      const lip=38+Math.round(39*this.barAmount);
-      if(x>=269&&x<319&&y>=lip&&y<lip+17)return {kind:'fold'};
-      for (let i = 0; !this.barClosed&&this.barAmount===1&&i < TABS.length; i++) {
-        const r = tabRect(i);
-        if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return { kind: 'tab', i };
-      }
+      const button=E.plateHit(x,y,this.barAmount);if(button)return button;
       const g = geom();
       const ms = this.maidScreen();
       const mhop = Math.round(this.maid.hop);
@@ -2580,7 +2579,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       if (!h) return;
       switch (h.kind) {
         case 'tab': return this.activateTab(h.i);
-        case 'fold': this.barClosed=!this.barClosed;this.mode='free';A.sfx('select');return;
+        case 'fold': this.barClosed=!this.barClosed;this.mode=this.barClosed?'free':'tabs';A.sfx('select');return;
         case 'maid': return h.head ? this.pat() : h.face ? this.poke() : this.maidMenu();
         case 'furniture': return this.furnitureAction(h.p);
         case 'door': return this.outMenu();
@@ -2595,6 +2594,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       }
     },
     activateTab(i) {
+      this.barClosed=true;this.barAmount=0;
       A.sfx('confirm');
       switch (TABS[i].id) {
         case 'diary': return this.openDiary();
@@ -2619,7 +2619,8 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
         gl.y = clamp(gl.y + dy * gl.speed, 2, E.H - 18);
         gl.usingPointer = false;
       } else gl.speed = 1.4;
-      if ((P.moved||P.pressed) && P.inside) { gl.x = P.x; gl.y = P.y; gl.usingPointer = true; }
+      // A quick touch can leave the canvas before the next game tick.
+      if (P.pressed || (P.moved && P.inside)) { gl.x = P.x; gl.y = P.y; gl.usingPointer = true; }
       this.hover = this.hitTest(gl.x, gl.y);
       const onMaid = !!(this.hover && this.hover.kind === 'maid');
       if (onMaid && !this.wasOnMaid && this.hoverCD <= 0 && !this.glove.act && this.maid.state !== 'sleep' && !this.maid.emote) {
@@ -2643,8 +2644,8 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
         if (d === 'left') { this.tab = (this.tab + TABS.length - 1) % TABS.length; A.sfx('select'); }
         if (d === 'right') { this.tab = (this.tab + 1) % TABS.length; A.sfx('select'); }
         if (E.menuPressed('a')) { this.mode = 'free'; this.activateTab(this.tab); }
-        if (E.menuPressed('b')) { this.mode = 'free'; A.sfx('cancel'); }
-        if (P.pressed) { this.mode = 'free'; this.activate(this.hover); }
+        if (E.menuPressed('b')) { this.barClosed=true;this.mode = 'free'; A.sfx('cancel'); }
+        if (P.pressed) { if(!this.hover||!['fold','tab'].includes(this.hover.kind)){this.mode='free';this.barClosed=true;A.sfx('cancel')}else{this.mode='free';this.activate(this.hover)} }
         return;
       }
       // holding the button (or a finger) on her hair keeps stroking it: hearts now and then, a little mood
@@ -2851,6 +2852,26 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       E.rect(g.x0 - 4, g.wallY - 4, W + 8, WALL_H + g.h * T + 8, C.plum);
       E.rect(g.x0 - 3, g.wallY - 3, W + 6, 2, '#6b5a8e');
       for (let c = 0; c < g.w; c++) ctx.drawImage(E.spr.room.walls[room.wall][c % 2], g.x0 + c * T, g.wallY);
+
+      // Inset wall panels, lit lip and a shadow where the rail meets plaster.
+      if(room.wall!=='shoji'){
+        const y=g.wallY+15;
+        E.rect(g.x0,y-1,W,1,'rgba(106,34,69,.18)');
+        E.rect(g.x0,y,W,5,'#99545b');
+        E.rect(g.x0,y,W,1,'#f3ad82');
+        for(let u=0;u<W;u+=8){
+          E.rect(g.x0+u+1,y+2,6,3,'#c77a64');
+          E.rect(g.x0+u+1,y+2,1,3,'#f0a579');
+          E.rect(g.x0+u+2,y+2,4,1,'#b56760');
+        }
+      }
+      if(room.wall==='bunny')for(let u=0;u<W;u+=16){
+        for(const dx of [0,2,12,14])E.rect(g.x0+u+dx,g.wallY+2,1,12,'#f9cbdc');
+        if(u%32===16){
+          const a=g.x0+u+7,b=g.wallY+8;
+          E.rect(a-2,b,5,1,'#fff4e0');E.rect(a,b-2,1,5,'#fff4e0');E.rect(a,b,1,1,'#f296a6');
+        }
+      }
       E.trimRoom(g,W,this.t);
       const wins = g.w >= 8 ? [Math.floor(g.w * 0.25), Math.floor(g.w * 0.75) - 1] : [Math.floor(g.w / 2) - 1];
       const world = this.world || (this.world = G.world());
@@ -2871,6 +2892,21 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
         E.rect(x-2,y+14,22,1,'#ffce92');
         E.rect(x-2,y+15,22,2,'#754350');
         E.rect(x-2,y+17,22,1,'#45283a');
+
+        if(room.wall!=='shoji'){
+          const blue=room.wall==='night',shade=blue?'#433665':'#963c55',fold=blue?'#7667b4':'#da5d75',silk=blue?'#aca6e8':'#ff9e9d';
+          E.rect(x-4,y-1,26,1,'#784453');
+          for(const dir of [-1,1]){
+            const side=dir<0?x-3:x+20;
+            for(let j=0;j<14;j++){
+              const width=j<3?6:j<6?5:j<8?4:j<11?3:4;
+              for(let u=0;u<width;u++)E.rect(side-u*dir,y+j,1,1,j===9?'#ffce66':u===0||u===width-1?shade:u===1||u===4?silk:fold);
+            }
+            E.rect(side-(dir>0?4:0),y,5,1,'#ffdfbf');
+            E.rect(side-dir,y+9,1,1,'#fff4c8');
+            E.rect(side-dir*2,y+13,1,1,'#fff1d8');
+          }
+        }
         E.rect(x-6,y+10,6,2,'#833c42');
         E.rect(x-5,y+12,4,2,'#c96146');
         E.rect(x-5,y+10,4,1,'#ffbc76');
@@ -2894,6 +2930,17 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       }
       ctx.restore();
 
+
+      ctx.save();ctx.beginPath();ctx.rect(g.x0,g.floorY,W,g.h*T);ctx.clip();
+      for(const side of [g.x0,g.x0+W-2])E.rect(side,g.floorY,2,g.h*T,'rgba(85,29,56,.14)');
+      for(const item of room.placed){
+        const f=G.FURNITURE[item.id];
+        if(f.layer==='floor')continue;
+        const x=g.x0+item.c*T,y=g.floorY+item.r*T;
+        for(let d=3;d>0;d--)E.rect(x+d,y+d+2,f.w*T,f.h*T-1,'rgba(81,25,55,.10)');
+        E.rect(x+1,y+f.h*T-1,f.w*T-1,2,'rgba(76,27,47,.24)');
+      }
+      ctx.restore();
       // A stitched oval rug, kept below movable furniture and clear of the door.
       if(!this.decor && !room.placed.some(a=>G.FURNITURE[a.id].layer==='floor')){
        const mid=g.x0+W/2,h=g.floorY+g.h*T/2;
@@ -3118,7 +3165,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       else img = breath ? S.breath[look || m.dir] : S[look || m.dir][0];
       // Berry cleans with her vacuum cleaner instead of a broom; Honey's pet bunny hops around after her
       const broom = maidKey() === 'berry' ? E.spr.room.vacuum : E.spr.room.broom;
-      const by = maidKey() === 'berry' ? ms.y - 4 - hop : ms.y - hop + ((this.t >> 3) % 2);
+      const by = maidKey() === 'berry' ? ms.y - 6 - hop : ms.y - 2 - hop - ((this.t >> 3) % 2);
       if (maidKey() === 'honey' && m.state !== 'sleep') {
         const side = m.dir === 'left' ? 15 : -9;
         const air = Math.round(Math.abs(Math.sin(this.t * 0.1)) * 3);
@@ -3152,8 +3199,8 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
         E.rect(ms.x + 13 + sx, ms.y - 1 - hop, 1, 3, '#ffe3ce');
       }
       if (m.prop === 'broom' && m.dir === 'right') ctx.drawImage(broom, ms.x - 6, by);
-      if (m.prop === 'book') ctx.drawImage(E.spr.room.book, ms.x + 3, ms.y + 4 - hop);
-      if (m.prop === 'cup') ctx.drawImage(E.spr.room.cup, ms.x + 9, ms.y + 5 - hop);
+      if (m.prop === 'book') ctx.drawImage(E.spr.room.book, ms.x + 3, ms.y + 9 - hop);
+      if (m.prop === 'cup') ctx.drawImage(E.spr.room.cup, ms.x + 10, ms.y + 8 - hop);
       if ((face === 'blush' || m.face === 'blush') && close) { const by2 = ms.y - 2 - hop + close.dy + (breath ? 2 : 0); E.rect(ms.x - 2, by2, 4, 2, '#ff6f91'); E.rect(ms.x + 14, by2, 4, 2, '#ff6f91'); }
       else if (face === 'blush' || m.face === 'blush') { const by2 = ms.y + 6 - hop + (breath ? 1 : 0); E.rect(ms.x + 3, by2, 2, 1, '#ff6f91'); E.rect(ms.x + 11, by2, 2, 1, '#ff6f91'); }
       const hv = this.hover && this.hover.kind === 'maid' && this.mode === 'free';
@@ -3353,13 +3400,13 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
       const b = bond(k);
       const D = G.MAID_DATA[k];
       const weather=this.world||(this.world=G.world());
-      const hover=this.mode==='tabs'?this.tab:this.mode==='free'&&this.hover?.kind==='tab'?this.hover.i:-1;
+      const hover=this.mode==='tabs'?(this.glove.usingPointer&&this.hover?.kind==='tab'?this.hover.i:this.tab):this.mode==='free'&&this.hover?.kind==='tab'?this.hover.i:-1;
       const fc=UI.CG_CROP.face[k],portrait=E.sideW?101:57;
       if(this.panel?.kind==='diary')return;
       const outfit=UI.wearing(k),head=outfit?UI.wornFace(k,'strip'):null;
       E.rect(-E.sideW+4,3,portrait,32,'#fbc0b0');
       E.art('hud-portrait',head?.src||UI.CG_ART,-E.sideW+4,3,portrait,32,head?.crop||[fc[0],fc[1]+45,fc[2],fc[3],fc[4],fc[5]]);
-      E.salonHUD(k,b,affInfo(k),S,weather,hover,this.decor,portrait,this.barAmount,this.barClosed);
+      E.salonHUD(k,b,affInfo(k),S,weather,hover,this.decor||!['free','tabs'].includes(this.mode),portrait,this.barAmount,this.barClosed);
     },
     drawHint() {
       const S = save();
@@ -3385,8 +3432,7 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
     },
     exit(){document.getElementById('screen').style.cursor=''},
     drawGlove() {
-      const lip=38+Math.round(39*this.barAmount);
-      const overBar=(x,y)=>!this.decor&&y>=38&&(y<lip||(x>=269&&x<319&&y<lip+17));
+      const overBar=(x,y)=>!this.decor&&!!E.plateHit(x,y,this.barAmount);
       const pointerOnBar=E.pointer.inside&&E.pointer.x>=0&&overBar(E.pointer.x,E.pointer.y);
       const hideMouse=this.mode==='free'&&!this.decor&&!this.panel&&!this.dialog&&E.pointer.inside&&E.pointer.y>=38&&E.pointer.x>=0;
       const screen=document.getElementById('screen');
@@ -3402,15 +3448,15 @@ for(let s of [-1,1])for(let j=0;j<7;j++){
         // patting: pressed down on her hair, lifted, pressed again
         const up = (gl.pat % 16) < 7;
         const wiggle = Math.round(Math.sin(gl.pat * 0.35) * 2);
-        ctx.drawImage(G2.pat[up ? 1 : 0], ms.x - 5 + wiggle, ms.y - 22 - hop - (up ? 2 : 0));
+        E.patHand(ms.x + wiggle, ms.y - 13 - hop - (up ? 2 : 0), up);
         return;
       }
       const act = gl.act;
       if (act && act.kind === 'hug') {
         // stroking her hair while she is close, and one last pat once she steps back
         const up = act.t % 18 < 8;
-        if (act.t >= 30 && act.t < 100) ctx.drawImage(G2.pat[up ? 1 : 0], ms.x - 6, ms.y - 41 - hop - (up ? 2 : 0));
-        if (act.t >= 104) ctx.drawImage(G2.pat[up ? 1 : 0], ms.x - 5, ms.y - 22 - hop - (up ? 2 : 0));
+        if (act.t >= 30 && act.t < 100) E.patHand(ms.x - 1, ms.y - 28 - hop + this.hugClose().dy - (up ? 4 : 0), up);
+        if (act.t >= 104) E.patHand(ms.x, ms.y - 13 - hop - (up ? 2 : 0), up);
         return;
       }
       if (act && act.kind === 'photo') return; // the glove is the camera

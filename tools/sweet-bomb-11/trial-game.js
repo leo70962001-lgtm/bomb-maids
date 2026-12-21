@@ -14,7 +14,7 @@
   const idx = (c, r) => r * COLS + c;
   const inb = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
   const cellOf = (a) => [Math.floor((a.x + 8) / T), Math.floor((a.y + 8) / T)];
-  const sfx = (n) => E.audio.sfx(n);
+  const sfx = (n,pan) => E.audio.sfx(n,pan);
 
   function speedPx(lv) { return 1.0 + lv * 0.2; }
   // a crisp one-pixel circle (midpoint algorithm) for skill rings, so effects stay on the pixel grid
@@ -557,7 +557,7 @@
       this.bombs.push(b);
       this.bombAt[k] = b;
       m.active++;
-      sfx('place');
+      sfx('plant',(c-7)*.055);
       return true;
     }
     // the line bomb: every bomb she has left, laid out in front of her until something is in the way
@@ -788,7 +788,7 @@
         this.particles.push({ kind: 'ring', x: cx, y: cy, r0: 6, r1: 24 + b.chain * 2, col: '#ffd23f', t: 0, life: 14 });
       }
       this.shake = Math.max(this.shake, b.impact ? 9 : 6);
-      sfx('boom');
+      sfx('boom',(b.c-7)*.055);
     }
 
     // Yukino's passive: the cold of her blast freezes monsters and slows rivals standing just outside the flames

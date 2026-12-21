@@ -2007,46 +2007,52 @@
   }
 
   // ---------------------------------------------------------------- item icons (16x16)
-  const ICON_PAL = {
-    k: K, w: '#ffffff', c: '#bdd2ef', d: '#3a2d50', D: '#6b5a8e', r: '#ec3d5f', R: '#a51f40', y: '#ffd23f', Y: '#e09a14',
-    o: '#ff7a1a', b: '#3d86f0', B: '#1f3b8f', g: '#4cb84c', G: '#2c7a33', p: '#ff9fb4', n: '#8a5a3c', s: '#ffe4d2',
-    // the shading tones the icons pick up: deep bomb shadow, ember rim, hot core, wood, bone grey, curse violet
-    x: '#241b33', q: '#d9281c', e: '#fff3c0', m: '#c08a5a', z: '#5a4630', l: '#dcd8ea', h: '#8f88a8', v: '#c8a0ff', a: '#8ee07a',
-  };
-  // the four everyday power-ups at 12x12 (bigger and rounder, after Bomberman's panels: a symbol that fills its card)
-  const ICONS_BIG = {
-    bomb: ['........kqeq', '.......nk.q.', '......kn....', '....kkykk...', '..kkDDyDDkk.', '.kDwwDDdddk.', 'kDwwcDddddxk', 'kDwcDdddddxk', 'kDDDdddddxxk', 'kddddddxxxxk', '.kdddxxxxxk.', '..kkkkkkkk..'],
-    fire: ['.....k......', '....kqk...k.', '....kqok.kqk', '...kqook.kqk', '..kqqoyok.qk', '..kqoyyook.k', '.kqoyyyeyok.', 'kqoyyeewyyok', 'kqoyeewwwyok', 'kqoyyewweyok', '.kqoyyyyyok.', '..kkkkkkkk..'],
-    speed: ['............', '...kkkk.....', '..kbbbbk....', '..kbwbbbk...', 'BBkbbwbbbk..', '..kbbbwbbbk.', 'BBkbbbbbbbbk', '..kBbbbbbbbk', 'BBkwwwwwwwwk', '..kkkkkkkkk.', '............', '............'],
-    heart: ['.kkk...kkk..', 'krrrk.krrrk.', 'krwwrkrrrRk.', 'krwrrrrrrRRk', 'krrrrrrrrRRk', 'krrrrrrrRRRk', '.krrrrrRRRk.', '..krrrRRRk..', '...krRRRk...', '....kRRk....', '.....kk.....', '............'],
-    clock: ['....kkk.....', '....kyk..k..', '..kkkkkkkyk.', '.kllwwwwlkk.', 'klwwwkwwwhk.', 'klwkwkwwkhk.', 'klwwwkkwwhk.', 'klwkwwwwkhk.', 'klwwwkwwwhk.', '.khwwwwwhhk.', '..khhhhhkk..', '...kkkkk....'],
-    star: ['.....kk...w.', '.....kyk....', '....kyek....', 'kkkkkyekkkkk', 'kyyyyeeyyyYk', '.kyyeweeyYk.', '..kyeeeeYk..', '..kyyeeyYk..', '.kyyYkkYYYk.', '.kyYk..kYYk.', 'kYYk....kYYk', 'kkk......kkk'],
-    tea: ['...l..l.....', '..l..l......', '...l..l.....', '.kkkkkkkk...', '.kGaaaaGkkk.', '.kwwwwwckk.k', '.kwwwwwck..k', '..kwwwcckkk.', '...kcccck...', 'kkkkkkkkkkk.', 'kcwwwwwwcck.', '.kkkkkkkkk..'],
-    kick: ['...kkkk.....', '...krrRk....', '...krrRk....', '...krrRk....', 'w..krrRkk...', '...krrrrRkk.', 'ww.krrrrrrRk', '...kwwrrrrRk', 'w..kwwwwwwwk', '....kkkkkkk.', '............', '............'],
-    pierce: ['............', '....kkkk....', '...kmnnzk...', 'kkkkmnnzkkkk', 'qoyewwwweyoq', 'qoyewwwweyoq', 'kkkkzmnzkkkk', '...kzznzk...', '....kkkk....', '............', '............', '............'],
-    line: ['..q...q...q.', '..k...k...k.', '.kyk.kyk.kyk', 'kDwDkDwDkDwD', 'kDDdkDDdkDDd', 'kddxkddxkddx', '.kxk.kxk.kxk', '..k...k...k.', '............', 'q.lllllllll.', '............', '............'],
-    fullfire: ['...k....k.w.', '..kqk..kqk..', '..kqok.kqok.', '.kqoykkqoyk.', '.kqoyyqoyyok', 'kqoyyeyyeyok', 'kqoyeewweyok', 'kqoyewwwweok', 'kqoyeewweyok', '.kqoyyyyyok.', '..kkkkkkkk..', '............'],
-    skull: ['...kkkkkk...', '..kwwwwwlk..', '.kwwwwwwwlk.', 'kwwwwwwwwwlk', 'kwvvkwwvvklk', 'kwvkkwwkkvlk', 'kwwwwkwwwllk', '.kwwwkkwwlk.', '..kwlwlwlk..', '..kwkwkwkk..', '...kkkkkk...', '............'],
-    glove: ['........kqk.', '.......kdxk.', '..k.k.kddxk.', '.kwkwk.kkk..', '.kwkwkwk....', 'kwwwwwwkk...', 'kwwwwwwwck..', 'kwwwwwwwck..', '.kwwwwwcck..', '.kbbbbbbbk..', '.kBBBBBBBk..', '..kkkkkkk...'],
-  };
+  // Hand-pixelled miniatures. One palette for the HUD, shop and room.
+  const enamel = {
+  "k": "#352039",
+  "d": "#6b3448",
+  "W": "#ffffff",
+  "w": "#fff4d6",
+  "p": "#ffdad8",
+  "P": "#ff9caf",
+  "r": "#f34364",
+  "R": "#ae2046",
+  "y": "#fff18f",
+  "Y": "#ffc349",
+  "o": "#e78229",
+  "t": "#a84b26",
+  "a": "#d08b59",
+  "m": "#845138",
+  "b": "#a4e7ff",
+  "B": "#5297eb",
+  "u": "#334888",
+  "v": "#9186c1",
+  "V": "#514574",
+  "l": "#dae3f8",
+  "s": "#8796bd",
+  "G": "#297461",
+  "g": "#70be64",
+  "h": "#d1ef80",
+  "T": "#44bfae",
+  "f": "#ff8050",
+  "x": "#e0b5ec"
+};
   const ICONS = {
-    bomb: ['.....k.q..', '....k.qeq.', '..kkyk.q..', '.kyYYYk...', 'kdDwdddk..', 'kdwddddxk.', 'kddddddxk.', 'kdddddxxk.', '.kdddxxk..', '..kkkkk...'],
-    fire: ['....k.....', '...kqk....', '...kqok...', '..kqook.k.', '..kqoyokok', '.kqoyyeook', '.kqoywweok', '.kqoywwyok', '..kqoyyok.', '...kkkkk..'],
-    speed: ['..........', '....kkkk..', '...kccbbk.', '..kcwbbbk.', 'BBBbbbbbk.', '...kbbbbbk', 'BBB.kbbbbk', '...kBBBBBk', '....kkkkk.', '..........'],
-    heart: ['.kk...kk..', 'krrk.krrk.', 'krwrkrrRk.', 'krprrrrRk.', 'krrrrrrRk.', '.krrrrRk..', '..krrRk...', '...kRk....', '....k.....', '..........'],
-    clock: ['...kkk....', '....k.....', '..kkkkk...', '.kwwkwwk..', 'kwwwkwwck.', 'kwwwkkwck.', 'kwwwwwcck.', '.kwwccck..', '..kkkkk...', '..........'],
-    star: ['....k.....', '...kyk....', '...kek....', 'kkkyeykkk.', 'kyyewyeyk.', '.kyeeeyk..', '..kyyYk...', '.kyYkYyk..', '.kYk.kYk..', '.kk...kk..'],
-    tea: ['...l.l....', '....l.....', '.kkkkkkk..', '.kGGaGGkkk', '.kwwwwck.k', '.kwwwwcckk', '..kwwcck..', 'kkkkkkkkk.', '.kcccccck.', '..kkkkkk..'],
-    // the newer power-ups: a kicking boot, a blast through a crate, three bombs in a row, a double flame, a skull, a glove
-    kick: ['..kkk.....', '..krRk....', '..krRk....', '..krRk....', '..krrRkk..', '..krrrrRk.', 'w.krwrrrRk', '..kwwwlllk', 'w..kkkkkk.', '..........'],
-    pierce: ['..........', '...kkkk...', '...kmnk...', 'kkkkmnkkk.', 'qoywwwyoqk', 'kkkkznkkk.', '...kznk...', '...kkkk...', '..........', '..........'],
-    line: ['..........', '..q..q..q.', '..y..y..y.', 'kkkkkkkkkk', 'kdwkdwkdwk', 'kddkddkddk', 'kdxkdxkdxk', 'kkkkkkkkkk', '..........', '.llllllll.'],
-    fullfire: ['....k.....', '...kqk..k.', '..kqqk.kqk', '..kqoyoqyk', '.kqoyyoyyk', '.kqoywyyok', 'kqoywweyok', 'kqoywwwyqk', '.kqoyyyqk.', '..kkkkkk..'],
-    skull: ['..kkkkk...', '.kwwwwlk..', 'kwwwwwllk.', 'kwvkwvkwk.', 'kwkkwkklk.', 'kwwwkwllk.', '.kwwwllk..', '..kwkwk...', '..kkkkk...', '..........'],
-    glove: ['.......q..', '......kyk.', '.....kdxk.', '..kk..kkk.', '.kwwk.....', 'kwwwwkk...', 'kwwwwcck..', 'kwwwwcck..', 'kbbbbbbk..', '.kkkkkk...'],
+    bomb: ["........Y..",".......oYo.","......m.Y..","...kkkdk...","..kvsVVVk..",".kWlvVVVVk.",".klvVVVkkk.",".kvVVVVkkk.",".kVVVVkkdk.","..kkkkkkk..","..........."],
+    fire: ["....R......","...Rfo..r..","...rYo.or..",".rorYoroR..",".roYYoyoR..","roYYyyYYoR.","rYYyWWyYoR.","roYyWWyYoR.",".RoYyyYoR..","..RRooRR...","..........."],
+    speed: ["...........","...uuuu....","...uBbBu...","uu.uWbBu...",".u.ubWBBu..","...uBbWBBu.","uuuubBBbBBu","...uBBBBBuu",".uulWWWWWWu","...uuuuuuuu","..........."],
+    heart: ["...........","..dd..dd...",".dPrddrrd..",".dWWrrrrRd.",".dWrrrrrRd.",".drrrrrRRd.","..drrrRRd..","...drRRd...","....dRd....",".....d.....","..........."],
+    clock: ["...........","....kkk....","...kYYok...","..kTkkkTk..",".kTwwkuwTk.",".kbwwkuwbk.",".kWwwkwwbk.",".kbwwwkwTk.","..kTwwwTk..","...kkkkk...","..........."],
+    star: ["...........",".....t.....","....tyt....","....tyt....",".tttyWyttt.",".tyyWWYYYt.","..tyYYoot..","...tyyYt...","..tyYtYot..","..ttt.ttt..","..........."],
+    tea: ["...G.G.....","..h.g......","...G.G.....",".GGGGGGG...","GgyyYYgyG..","GWWWwwlGGG.","GWggTwlG.G.",".GlwwlGGG..",".GGGGGGG...","GGggggggGG.","..........."],
+    kick: ["...........","..ddddd....","..dWWpd....","..drRRd....","..dWWrd....","..drRRdd...","..drPrPrdd.","..dRrrrRRd.","..dWWwwwwd.","..dddddddd.","..........."],
+    pierce: ["...........","....VVV....","....VvV....","....VvV.y..","dddtVoVYo..","ryyYyyyYYot","dddtVoVYo..","....VvV.y..","....VvV....","....VVV....","..........."],
+    line: ["...........",".....o.....","....rko....",".o..kkk..o.",".k.kvWvk.k.","kkkklVVkkkk","kWvkkVkkvWk","kVVk.kkkVVk",".kk.....kk.","...........","..........."],
+    fullfire: ["...........",".....R.....","..r..Ro..r.",".r..rYoR..r","rR.orYYor.R","RorYoyYroor","RoYYyyyYyoR","rYyWWWWyYor",".oYYyyYYoR.","..RRoooRR..","..........."],
+    skull: ["...........","..kkkkkk...",".kWWWWWlk..","kWlllllllk.","kWVVllVVlk.","klkklxkksk.",".kllkkllk..","..klWllk...","..kWkWkk...","..kkkkkk...","..........."],
+    glove: ["...kk.k....",".kkWkWkk...",".kWlWlWkk..",".kWWWWWlk..","kkWWWWWlk..","kWWWWWWlk..",".klWWllk...","..klllsk...","..kBBBBk...","..kkkkkk...","..........."],
   };
   const ITEM_KEYS = Object.keys(ICONS);
-
   const ITEM_BG = {
     bomb: ['#fff4f8', '#ff6f91'], fire: ['#fff6e6', '#ff8a2e'], speed: ['#eef6ff', '#3d86f0'], heart: ['#fff0f4', '#ec3d5f'],
     clock: ['#eefcff', '#27a7b8'], star: ['#fffbe0', '#e0a014'], tea: ['#f2fff0', '#4cb84c'],
@@ -2064,8 +2070,8 @@
     for (let y = 9; y < 13; y++) p.hline(y === 12 ? 3 : 2, y, y === 12 ? 10 : 12, mix(bg, rim, 0.08 + (y - 9) * 0.06));
     p.hline(3, 2, 10, mix(bg, '#ffffff', 0.75));
     p.vline(2, 3, 9, mix(bg, '#ffffff', 0.6));
-    if (ICONS_BIG[type]) stamp(p, ICONS_BIG[type], 2, 2, ICON_PAL);
-    else stamp(p, ICONS[type], 3, 3, ICON_PAL);
+    stamp(p, ICONS[type], 2, 2, enamel);
+    p.set(2,2,'#fff8cf'); p.set(13,13,'#ffdb8b');
     return p.outlined(K);
   }
   // an icy plate over a snow tile: lit at the top-left, a glint, a hairline crack, corners left open
@@ -2100,7 +2106,7 @@
       }
     for (const [x, y] of rim) p.set(x, y, y < 8 ? '#ffe06a' : '#c47f16');
     if (w >= 7) {
-      stamp(p, ['w.w', 'www', '.w.'], 7, 7, { w: '#fff0a0' });
+      stamp(p, ['..w..', '.www.', 'wwwww', '.www.', '..w..'], 6, 6, { w: '#fff0a0' });
       p.set(x0 + 1, 5, '#fffce0'); p.set(x0 + 2, 4, '#fffce0');
       p.set(x0 + w - 2, 11, '#a8660c');
     } else {
@@ -3333,14 +3339,13 @@
   }
   // how she felt about a gift, shown beside it in the menus once you know
   const TASTE_ROWS = {
-    love: ['.rr.rr.', 'rwrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
-    like: ['.pp.pp.', 'pwppppp', 'ppppppp', '.ppppp.', '..ppp..', '...p...'],
-    normal: ['..ggg..', '.g...g.', 'g.....g', 'g.....g', '.g...g.', '..ggg..'],
-    meh: ['...b...', '..bb...', '.bbbb..', '.bwbb..', '.bbbb..', '..bb...'],
-    unknown: ['..kkk..', '.k...k.', '....k..', '...k...', '.......', '...k...'],
+    love: [".rr.rr.","rWrrrrR","rPrrrRR",".rrrRR.","..rRR..","...R..."],
+    like: [".PP.PP.","PWPPPPd","PPPPPrd",".PPPrd.","..Prd..","...d..."],
+    normal: ["..sss..",".svvvs.","sv...vs","sv...vs",".svvvs.","..sss.."],
+    meh: ["...u...","..uBu..",".ubBBu.",".uWbBu.",".ubBBu.","..uuu.."],
+    unknown: ["..uuu..",".uWbbV.","....BV.","...uV..",".......","...u..."],
   };
-  const TASTE_PAL = { r: '#ec3d5f', p: '#ff9fbb', w: '#ffffff', g: '#9a8ab0', b: '#3d86f0', k: '#9a8ab0' };
-
+  const TASTE_PAL = enamel;
   function burnt(pix) {
     return pix.map((c) => {
       const lum = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
@@ -3354,35 +3359,29 @@
 
   // ---------------------------------------------------------------- UI icons (small)
   const UI = {
-    heart: ['.kk.kk.', 'krwrrrk', 'krwrrRk', 'krrrrRk', '.krrRk.', '..krk..', '...k...'],
-    heartEmpty: ['.kk.kk.', 'kddkddk', 'kdddddk', 'kdddddk', '.kdddk.', '..kdk..', '...k...'],
-    coin: ['.kkkk.', 'kyeyyk', 'kewyYk', 'kyyyYk', 'kyYYYk', '.kkkk.'],
-    bomb: ['....q.', '...y..', '.kkkk.', 'kdwddk', 'kddddk', 'kdddxk', '.kkkk.'],
-    fire: ['..k...', '.kqk..', '.kqoyk', 'kqoywk', 'kqoywk', '.kkkk.'],
-    speed: ['..kkk..', '.kcbbk.', 'kcwbbk.', 'kbbbbbk', '.kBBBBk', '..kkkk.'],
-    enemy: ['.k...k.', 'kgk.kgk', 'kgggggk', 'kgwgwgk', 'khhhhhk', '.kkkkk.'],
-    clock: ['.kkk.', 'kwkwk', 'kwkkk', 'kwwck', '.kkk.'],
-    broom: ['...k..', '...k..', '...n..', '..krk.', '.kyeyk', '.kyyYk', '.kkkkk'],
-    // what she has picked up, for the HUD; the skull also floats over a cursed maid
-    kick: ['.kk....', '.krk...', '.krk...', '.krRkk.', '.krrrRk', '.klwwlk', '..kkkk.'],
-    pierce: ['.......', '..kkk..', 'kkkmkkk', 'qoywyoq', 'kkkzkkk', '..kkk..', '.......'],
-    line: ['.q.q.q.', 'kkkkkkk', 'kwkwkwk', 'kdkdkdk', 'kkkkkkk'],
-    skull: ['.kkkkk.', 'kwwwwlk', 'kwvkwvk', 'kwwwwlk', '.kwkwk.', '.kkkkk.'],
-    glove: ['..kk...', '.kwwkk.', 'kwwwwlk', 'kwcwwck', 'kwbbblk', '.kkkkk.'],
+    heart: [".dd.dd.","dWPdrrd","dWrrrRd","drrrRRd",".drRRd.","..dRd..","...d..."],
+    heartEmpty: [".dd.dd.","dppdppd","dplllsd","dlllsvd",".dlsvd.","..dvd..","...d..."],
+    coin: [".tttt.","tyWYYt","tWyoYt","tyYYot","tooott",".tttt."],
+    bomb: ["....Yo","...koY",".kkk..","kvWVVk","klVVkk","kVVkkk",".kkkk."],
+    fire: ["..r...","..or.r",".ryoor","roWYYr","royYor",".rorr."],
+    speed: [".uuu...",".ubBu..","ubWBu..",".uBBBu.","uulWWlu","..uuuuu"],
+    enemy: ["k.....k","kvkkkvk","kvvvvVk","kWyVyWk",".kVVVk.","..kkk.."],
+    clock: [".kYk.","kWkWk","kwkkk","klwbk",".kkk."],
+    broom: ["..dm..","..da..","..da..",".drrd.",".dYYd.","dyYYod","dododd"],
+    kick: [".ddd...",".dPrd..",".dwwd..",".drRdd.",".drrrRd",".dwwwld",".dddddd"],
+    pierce: ["..kVk..","..kvk..","..kvkY.","royyYYo","..kvkY.","..kvk..","..kVk.."],
+    line: [".o.Y.o.",".k.k.k.","kWkWkWk","kVkVkVk",".k.k.k."],
+    skull: [".kkkkk.","kWWWWlk","kVklkVk","klWkWsk",".klklk.",".kkkkk."],
+    glove: ["..k.k..",".kWkWk.","klWlWlk","kWWWWlk",".klllk.",".kBBBk."],
   };
-  const UI_PAL = Object.assign({}, ICON_PAL, { d: '#6b5a8e', g: '#a9a2c2', Y: '#e09a14' });
-
-  // today's sky, shown beside the clock (9x9)
   const WEATHER_ICONS = {
-    sun: ['...yky...', '.y.kkk.y.', '..kyyyk..', 'ykyyyyyky', '.kyyoyyk.', 'ykyyyyyky', '..kyyyk..', '.y.kkk.y.', '...yky...'],
-    cloud: ['.........', '...kkk...', '..kwwwkk.', '.kwwwwwwk', 'kwwwwwwwk', 'kwcwwcwwk', '.kkkkkkk.', '.........', '.........'],
-    rain: ['...kkk...', '..kwwwkk.', '.kwwwwwwk', 'kwcwwcwwk', '.kkkkkkk.', '..b..b..b', '.b..b..b.', 'b..b..b..', '.........'],
-    snow: ['...kkk...', '..kwwwkk.', '.kwwwwwwk', 'kwcwwcwwk', '.kkkkkkk.', '..s..s..s', '.s..s..s.', 's..s..s..', '.........'],
-    petal: ['...yky...', '.y.kkk.y.', '..kyyyk..', 'ykyyyyyky', '.kyyyyk..', '.pkyyk.p.', 'p..pp....', '...p..p..', '.p.....p.'],
-    storm: ['...kkk...', '..kgggkk.', '.kgggggdk', 'kgcggcggk', '.kkkkkkk.', '....ky...', '...ky....', '..kyyy...', '....ky...'],
+    sun: ["....Y....",".Y..o..Y.","...ooo...","..oyWYo..","YoyyyyYoY","..oYYYo..","...ooo...",".Y..o..Y.","....Y...."],
+    cloud: [".........","...uuu...","..uWWlu..",".uWWWWlu.","uWWWWlllu","uWlllllsu",".uuuuuuu.",".........","........."],
+    rain: ["...uuu...","..uWWlu..",".uWWWllu.","uWlllllsu",".uuuuuuu.","..b..b..b",".B..B..B.","...b..b..","..B..B..."],
+    snow: ["...uuu...","..uWWlu..",".uWWWllu.","uWlllllsu",".uuuuuuu.","..B...B..",".bWb.bWb.","..B...B..","........."],
+    petal: [".Pp.Pp...",".pPrpP...","PPrYrpp..",".prYrP...",".PpPpp...","...g...pP","..Ggg..Pr","..G.....p",".G......."],
+    storm: ["...VVV...","..VssvV..",".VsssvvV.","VvsssvvvV",".VVVYyVV.","...YYo...","..oYYY...","....Yo...","...oY...."],
   };
-  const WEATHER_PAL = { k: '#2a1b30', y: '#ffd23f', o: '#f5921e', w: '#ffffff', c: '#c9d6e8', g: '#a9a2c2', d: '#6b5a8e', b: '#4d93d6', s: '#e6f4ff', p: '#ff9fbb' };
-
   // ---------------------------------------------------------------- pixel font 5x7 (ASCII subset)
   const FONT5 = {
     '0': ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
@@ -3698,268 +3697,35 @@
     ['.kk...kk.', 'kWnk.knWk', 'kWnkbknWk', '.kWkBkWk.', '.kWWWWWk.', 'kWWWWWWlk', 'kWRWWWRlk', 'kpWWrWWpk', '.klWWWlk.', '.kWWllmk.', '.kWlkmmk.', '..kk.kk..'],
     ['kk.....kk', 'kWnk.knWk', '.kWnbnWk.', '..kkBkk..', '.kWWWWWk.', 'kWWWWWWlk', 'kWRWWWRlk', 'kpWWrWWpk', '.klWWWlk.', '.kWWllmk.', '..kWlmk..', '...k.k...'],
   ];
-  function buildProp(kind) {
-    if (kind === 'broom') {
-      const p = new Pix(8, 18);
-      p.rect(3, 0, 1, 11, '#8a5a3c'); p.rect(4, 0, 1, 11, '#b07a4f');
-      p.rect(1, 11, 6, 2, '#ec3d5f');
-      for (let i = 0; i < 6; i++) p.rect(1 + i, 13, 1, 4 + (i % 2), i % 2 ? '#e0a014' : '#ffd23f');
-      return p.outlined(K);
-    }
-    if (kind === 'vacuum') { // Berry's cyclone vacuum from her design sheet
-      const p = new Pix(12, 22);
-      p.rect(5, 0, 2, 9, '#8d93ad'); p.rect(4, 0, 4, 3, '#ec3d5f');
-      ball(p, 1, 5, 10, 9, '#fff0a0', '#ffc53a', '#c47f16');
-      p.rect(4, 8, 4, 4, '#dfe9f5'); p.set(5, 9, '#ffffff');
-      p.rect(5, 14, 2, 4, '#8d93ad');
-      p.rect(0, 17, 12, 4, '#6f7690'); p.hline(0, 17, 12, '#b9bfd3'); p.hline(1, 20, 10, '#474c63');
-      return p.outlined(K);
-    }
-    if (kind === 'cushion') { // floor cushion the maids sit on
-      const p = new Pix(16, 8);
-      ball(p, 0, 1, 16, 7, '#ffe0ea', '#ff9fbb', '#e2769c');
-      stamp(p, ['r.r', 'rrr', '.r.'], 7, 2, { r: '#ec3d5f' });
-      return p.outlined(K);
-    }
-    if (kind === 'book') {
-      const p = new Pix(10, 8);
-      p.rect(1, 1, 8, 6, '#3d86f0'); p.rect(2, 2, 3, 4, '#ffffff'); p.rect(5, 2, 3, 4, '#f4f0fa'); p.vline(5, 1, 6, '#1f3b8f');
-      return p.outlined(K);
-    }
-    if (kind === 'cup') {
-      const p = new Pix(8, 8);
-      p.rect(1, 2, 5, 4, '#ffffff'); p.rect(2, 2, 3, 1, '#c98a5a'); p.rect(6, 3, 1, 2, '#ffffff');
-      return p.outlined(K);
-    }
-    if (kind === 'mat') { // door mat with the exit arrow
-      const p = new Pix(24, 14);
-      p.rect(1, 1, 22, 12, '#9c5f3a'); p.rect(2, 2, 20, 10, '#c9955a');
-      stamp(p, ['rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], 8, 4, { r: '#ec3d5f' });
-      return p.outlined(K);
-    }
-    return null;
-  }
-
-  // gift icons 16x16
-  function buildGift(id) {
-    const p = new Pix(16, 16);
-    switch (id) {
-      case 'daifuku':
-        ball(p, 2, 5, 12, 9, '#ffffff', '#fff0f4', '#e8c8d4');
-        ball(p, 6, 2, 5, 5, '#ff9aae', '#ec3d5f', '#a51f40');
-        p.set(8, 2, '#4cb84c');
-        break;
-      case 'matcha':
-        p.rect(2, 6, 12, 8, '#4c8f3a'); p.rect(2, 6, 12, 2, '#7fbf5a'); p.rect(2, 12, 12, 2, '#2f6a28');
-        p.rect(4, 3, 8, 3, '#d8c9a0');
-        break;
-      case 'honeycake':
-        p.rect(2, 7, 12, 7, '#f5c05a'); p.rect(2, 10, 12, 1, '#fff0c8'); p.rect(2, 5, 12, 3, '#ffe38a');
-        p.set(5, 5, '#ffffff'); p.set(9, 6, '#e09a14'); p.rect(7, 2, 2, 3, '#ffd23f');
-        break;
-      case 'icecream':
-        for (let j = 0; j < 7; j++) {
-          const half = Math.max(1, Math.round(((7 - j) * 4) / 7));
-          for (let x = 8 - half; x < 8 + half; x++) p.set(x, 8 + j, (x + j) % 3 ? '#e0a262' : '#b8763c');
-        }
-        ball(p, 3, 1, 10, 9, '#ffffff', '#fff6e0', '#e8d6b0');
-        p.set(9, 3, '#ec3d5f');
-        break;
-      case 'bouquet':
-        tri(p, 5, 9, 6, 7, '#b8f28a');
-        p.rect(4, 10, 8, 2, '#ff6f91');
-        for (const [x, y] of [[3, 3], [8, 2], [6, 6], [10, 5]]) { ball(p, x, y, 5, 5, '#ff9aae', '#ec3d5f', '#a51f40'); }
-        break;
-      case 'drink': // sports drink: a clear bottle of pale blue, blue cap, a label with a white wave
-        stamp(p, [
-          '......cCCc......',
-          '......cCCc......',
-          '......gwgg......',
-          '.....gwGGGg.....',
-          '....gwGGGGGD....',
-          '....gwGGGGGD....',
-          '....llllllll....',
-          '....lwwwlllL....',
-          '....llwwwwlL....',
-          '....lllllwwL....',
-          '....llllllll....',
-          '....gwGGGGGD....',
-          '....gwGGGGGD....',
-          '....gGGGGGDD....',
-        ], 0, 1, { c: '#2f6fd8', C: '#6aa8ff', g: '#dff5ff', G: '#9fdcff', D: '#5aaee8', w: '#ffffff', l: '#3d86f0', L: '#2a5cc0' });
-        break;
-      case 'novel': // a mystery novel: navy cloth cover, gold title band and magnifier, cream page block
-        stamp(p, [
-          '..dNNNNNNNNNp...',
-          '..dnnnnnnnnnpP..',
-          '..dnyyyyyyynpP..',
-          '..dnnnnnnnnnpP..',
-          '..dnnnwwwnnnpP..',
-          '..dnnwgggwnnpP..',
-          '..dnnwgGgwnnpP..',
-          '..dnnnwwwnnnpP..',
-          '..dnnnnnnYnnpP..',
-          '..dnnnnnnnYnpP..',
-          '..dnnnnnnnnnpP..',
-          '..dnnnnnnnnnpP..',
-          '...PPPPPPPPPPP..',
-        ], 0, 2, { d: '#141c48', N: '#5a6ac0', n: '#2a3a88', y: '#ffd23f', Y: '#c9920e', w: '#ffffff', g: '#bfe8ff', G: '#7fc0f0', p: '#fff4dc', P: '#d8c49a' });
-        break;
-      case 'charm': // omamori: a red brocade pouch with a gold crest, tied with a pale cord
-        stamp(p, [
-          '......cccc......',
-          '.....c....c.....',
-          '......cyyc......',
-          '.....rryyrr.....',
-          '....rLrrrrrR....',
-          '....rLryyrrR....',
-          '....rLyYYyrR....',
-          '....rLryyrrR....',
-          '....rLrrrrrR....',
-          '....rLyyyyrR....',
-          '....rLrrrrrR....',
-          '....rLrYrYrR....',
-          '....rrrrrrRR....',
-          '.....RRRRRR.....',
-        ], 0, 1, { r: '#ec3d5f', R: '#a51f40', L: '#ff8aa8', y: '#ffd23f', Y: '#c9920e', c: '#fff0a0' });
-        break;
-      case 'ribbon':
-        tri(p, 1, 3, 7, 9, '#ff9fbb'); tri(p, 8, 3, 7, 9, '#ff9fbb');
-        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (p.solid(x, y) && x < 8) p.set(x, y, '#ff9fbb');
-        p.rect(1, 4, 6, 6, '#ff9fbb'); p.rect(9, 4, 6, 6, '#ff9fbb');
-        p.rect(3, 5, 2, 4, '#ffd6e2'); p.rect(11, 5, 2, 4, '#ffd6e2');
-        p.rect(6, 5, 4, 5, '#ec3d5f'); p.rect(5, 10, 2, 4, '#ec3d5f'); p.rect(9, 10, 2, 4, '#ec3d5f');
-        break;
-    }
-    return p.outlined(K);
-  }
-
-
-  // The café menu, drawn the way the gifts are: 16x16, lit from the upper left, black outline. These are what she is
-  // served at the sweets counter, and what stands in its display case.
-  function buildFood(id) {
-    const p = new Pix(16, 16);
-    switch (id) {
-      case 'cake': // a slice of strawberry shortcake: cream, two sponge layers with jam, a berry, on a plate
-        stamp(p, [
-          '.......G........',
-          '......rRh.......',
-          '.....rrrR.......',
-          '.....rrrr.......',
-          '...wwwwwwww.....',
-          '..wWWWWWWWWw....',
-          '..wWhwwwwwWw....',
-          '..sSSSSSSSSs....',
-          '..wWppppppWw....',
-          '..sSSSSSSSSs....',
-          '..dDDDDDDDDd....',
-          '.PPPPPPPPPPPP...',
-          '..QQQQQQQQQQ....',
-        ], 0, 1, { G: '#4cb84c', r: '#ec3d5f', R: '#ff8aa8', h: '#ffffff', w: '#f4e6d2', W: '#fffaf0', s: '#e0a262', S: '#ffdca8', d: '#c98a5a', D: '#f2c98a', p: '#ff9fbb', P: '#f4f8fe', Q: '#c2ccdc' });
-        break;
-      case 'pudding': // caramel custard, the sauce running down one side, on a plate
-        stamp(p, [
-          '.....cccccc.....',
-          '....cCCCCCCc....',
-          '...cCChCCCCCc...',
-          '...yYYYYYYYYc...',
-          '..yYhYYYYYYYYy..',
-          '..yYYYYYYYYYYy..',
-          '..yYYYYYYYYYYy..',
-          '..yyyyyyyyyyyy..',
-          '.PPPPPPPPPPPPPP.',
-          '..QQQQQQQQQQQQ..',
-        ], 0, 3, { c: '#8f4a18', C: '#d98a3c', h: '#ffd9a0', y: '#e0a83c', Y: '#ffe6a0', P: '#f4f8fe', Q: '#c2ccdc' });
-        break;
-      case 'latte': // an iced latte: milk under coffee, ice in the glass, a pink straw
-        stamp(p, [
-          '..........s.....',
-          '.........S......',
-          '....ggggggg.....',
-          '....gbibbbg.....',
-          '....gbbbibg.....',
-          '....gwwwwwg.....',
-          '....ghwwwwg.....',
-          '....gwwwwwg.....',
-          '....gGwwwGg.....',
-          '.....GGGGG......',
-        ], 0, 4, { s: '#ff8aa8', S: '#ec6f91', g: '#d8f0ff', G: '#8fc6e4', b: '#6b3a1e', i: '#a9713c', w: '#fff6e8', h: '#ffffff' });
-        break;
-      case 'tea': // Earl Grey: a white cup on its saucer, a shine on the surface
-        stamp(p, [
-          '....wwwwwwww....',
-          '....wthhtttw....',
-          '....wttttttwh...',
-          '....wWWWWWWwh...',
-          '.....wwwwww.....',
-          '...PPPPPPPPPP...',
-          '....QQQQQQQQ....',
-        ], 0, 6, { w: '#ffffff', W: '#dfe4f0', t: '#6b3a1e', h: '#a9713c', P: '#f4f8fe', Q: '#c2ccdc' });
-        break;
-    }
-    return p.outlined(K);
-  }
-
-  // One piece of kit per counter, so you can tell at a glance whose shop you are standing in.
-  function buildShopProp(id) {
-    const p = new Pix(16, 16);
-    switch (id) {
-      case 'coffee': // the espresso machine behind the sweets counter, cup under the spout
-        stamp(p, [
-          '..MMMMMMMMMMMM..',
-          '..MkkkkkkkkkkM..',
-          '..MkDDDDDDDDkM..',
-          '..MkDhDDDDDDkM..',
-          '..MkkkkkkkkkkM..',
-          '..MkKkkkkkkKkM..',
-          '..MMMMMqqMMMMM..',
-          '.......qq.......',
-          '......wwww......',
-          '......wWWw......',
-          '.......ww.......',
-        ], 0, 2, { M: '#9aa6b8', k: '#e8eef8', D: '#2f3c58', h: '#8ab4e0', K: '#ec3d5f', q: '#6c7a90', w: '#ffffff', W: '#7a4a24' });
-        break;
-      case 'gauge': // the jeweller's dial, its needle and two lamps
-        stamp(p, [
-          '..PPPPPPPPPPPP..',
-          '..PddddddddddP..',
-          '..PdwwwwwwwwdP..',
-          '..PdwKhwwwwgdP..',
-          '..PdwwKwwwwGdP..',
-          '..PdwwwwwwwrdP..',
-          '..PddddddddRdP..',
-          '..PPPPPPPPPPPP..',
-        ], 0, 4, { P: '#9aa6b8', d: '#4e5a70', w: '#eef4ff', h: '#ffffff', K: '#ec3d5f', g: '#8af09a', G: '#3aa84c', r: '#ffd23f', R: '#c9920e' });
-        break;
-      case 'gachamini': // the capsule machine the dust cat keeps behind her counter
-        stamp(p, [
-          '....GGGGGG......',
-          '...GhyGpGyG.....',
-          '...GpGyGpGG.....',
-          '...rrrrrrrr.....',
-          '...rRkkkkRr.....',
-          '...rRkKKkRr.....',
-          '...rrnrrrrr.....',
-          '....rrrrrr......',
-        ], 0, 4, { G: '#cfeaff', h: '#ffffff', y: '#ffd23f', p: '#ff8aa8', r: '#ec3d5f', R: '#a51f40', k: '#4a1828', K: '#ffd23f', n: '#ffd23f' });
-        break;
-      case 'hammer': // the carpenter's, for tapping a joint home
-        stamp(p, [
-          '...HHHHHHH......',
-          '..HhHHHHHHH.....',
-          '..HHHHHHHHH.....',
-          '...HHHHHHH......',
-          '......bb........',
-          '......bb........',
-          '......bB........',
-          '......bB........',
-          '......bB........',
-        ], 0, 2, { H: '#9aa6b8', h: '#eef4ff', b: '#a4571e', B: '#d08a44' });
-        break;
-    }
-    return p.outlined(K);
-  }
-
+  const ROOM_TOOLS = {
+    broom: ["..kkkk..","..kYok..","..krRk..","..kwak..","..kwak..","..kwak..","..kyak..","..kyak..","..kyak..","..kaak..",".kkYYkk.",".kPrRrk.",".kRYYRk.",".kyYook.","kWyYYook","kyYoyoak","kYoYoYmk","kkk.kk.k"],
+    cushion: ["..kkkkkkkkkkkk..",".kWwpppppppppwk.","kWPrPrPrPrPrPPPk","kwPppppRRppppPrk","kPrrrrrPPrrrrrRk","kRPPPPrrrrPPPPdk",".kRRRRRRRRRRRdk.","..kkkkkkkkkkkk.."],
+    book: [".kkk..kkk.","kWWWkkwwwk","kwppwawppk","kWaaWawwak","kwpwwawark","kWWWwawwrk","kuBBBubBuk",".kkkkkkkk."],
+    cup: [".kkkkk..","kWotowk.","kWtttwkk","kWwwplWk","kWPrplsk",".klwlkk.",".kyYok..","..kkk..."],
+    mat: ["..kkkkkkkkkkkkkkkkkkkk..",".kwwyyyyyyyyyyyyyyyywwk.","kwYooooooooooooooooooYwk","kyorRRRRRRRRRRRRRRRRroYk","kyoRyyrrrrrrrrrrrryyRoYk","kyoRyrWWWWWWWWWWrrryRoYk","kyoRrrryyyyyyyyrrrrrRoYk","kyoRrrrryyyyyyrrrrrrRoYk","kyoRrrrrryyyyrrrrrrrRoYk","kyoRyyrrrryyrrrrrryyRoYk","koorRRRRRRRRRRRRRRRRrook","kmYooooooooooooooooooYmk",".kmmmmmmmmmmmmmmmmmmmmk.","..kkkkkkkkkkkkkkkkkkkk.."],
+    vacuum: ["....kkkkk...","...kWrrrdk..","...krkkkrk..","...kdk.ksk..","....kkksk...","....kWsk....","...kPrRRk...","..kWYyyyrk..","..kWYyyyod..","..koyYyood..","..krrYYrdk..","...kWbbsk...","...klbBsk...","....kssk....","....kwsk....","....kwsk....","...kksskk...",".kkrrYYrrkk.","kWWpppppprdk","kssssssssssk","kdkwwwwwwkdk",".kkkkkkkkkk."],
+  };
+  const SHOP_ART = {
+    daifuku: ["................","................","........Gg......","......GggG......",".....drWrrd.....","....dWrYrrRd....","...pwrrrYrRdp...","..pWWprRRRpWWp..",".pWWWWpRRpwwwpp.",".pWWWwwwwwwwppP.",".pWWwwwwwwwppPP.","..pppppppppPPP..","...RPPPPPPPPR...","................","................","................"],
+    honeycake: ["................","................","........tt......",".......tyYt.....","....ooooYoooo...","...oyyyyyYyyyo..","..oyWYyyyoYYYot.","..tYYoYYYoYYoot.","..oyyYyyYyyYoot.","..owwwwYwwwwpao.","..tYYYYYYYYYYot.","..oyyYyyYyyYYot.","..oYYYYYYYYYoot.","..ttttttttttt...","................","................"],
+    icecream: ["................",".......www......","......wWWwp.....",".....wWwwwwp....","....wWWWpppw....","...wWWwwwwwwp...","...wwwppppppp...","..wWWWwwwwwwpp..","...ppwwppwwpp...","....oYoYYoYo....","....aYoyYoYa....",".....oYooYo.....","......oYyo......","......tYYt......",".......oo.......","................"],
+    matcha: ["................","................","................",".....hhhhhhhh...","....hgghhhhggG..","...hghhhggggGT..","..hhhhhhhhhhGG..","..gghgggggghGG..","..gghgggggggGG..","..ggggggggggGG..","..GGGGGGGGGGG...",".wwwlllllllwlls.","..sssssVVsssss..","................","................","................"],
+    drink: ["................","......BBBB......","......ubBu......","......lWWl......",".....WlWWls.....","....WWbbbbbs....","....Wbbbbbbs....","....WBBBBBBu....","....WBbBWWBu....","....WbWWbBBu....","....WWBBBBBu....","....WbbbbbbB....","....WlbbbbBs....","....slllllls....",".....ss..ss.....","................"],
+    novel: ["................","....uuuuuuuuu...","...uBBBBBBBBu...","...uYuyyyyyYV...","...uBuVVVVVuV...","...uBuVyyVVuV...","...uBuYWWYVuV...","...uBuYbbYVuV...","...uBuVyyYVuV...","...uBuVVVVouV...","...uYouooooYV...","...VwwwwwwwwV...","...VlllllrrlV...","....VVVVVrrVV...","................","................"],
+    charm: ["................","......oooo......",".....oy..yo.....",".....oy..yo.....","....rrwYYwrr....","...rPrYYYYrrR...","...rPrYwwYrrR...","...rPrryyrrrR...","...rPrYrrYrrR...","...rPyryyryrR...","...rPrYrrYrrR...","...rPrryyrrrR...","...ryyyyyyYyR...","...RRRRRRRRRR...","................","................"],
+    bouquet: ["................","......PrrR..g...","..g..PrRrrGgG...","..GgrrPrRRPrrR..",".PrRrRGGgPrRrrR.",".rPrRrPrrRrPrRR.",".RrrRPrRPrRRRG..","..GGgrPrRRgGGw..","..wpGgRRRGGwwp..","...pwwGGGwWWp...","....ppwwwWlp....",".....rYYrRr.....",".....pRrrwp.....","....wppPppwp....","................","................"],
+    ribbon: ["................","................","................",".....wWWww......","...wWpPPppWw....","..WprrrrrrppW...",".wPrRwwwwRrrPw..",".wrRw....wRPpw..",".Prw......prRP..",".rr.......rYrr..",".rr.......PrRP..",".rR........rR...",".RR........RR...","................","................","................"],
+    cake: ["................","........gG......","......PrRr......","......rWrrR.....",".....wPRRRPw....","....wWWwwwwww...","...WWwwwwwwwwp..","..wWWpwwppwwpp..","..pYyYwpYYpYYo..","..pYYYYYYYYYYo..","..pRrrrPPrrrRR..","..pWWwwwwwwwpp..","..pYyYYYYYYYYo..",".WWlllllllllls..","..sssssVsssss...","................"],
+    pudding: ["................","........Gg......",".......PrR......","......wrrWw.....","....ttooottt....","...tYooooottR...","...oottotttto...","...yYyYoYYtYo...","..wYyyYYYYYYoo..","..wyYYYYYYYYoo..","..oYYYYYYYoooo..","..tttoooooott...",".Wwlllllllwllls.","..ssVVVVVVVVss..","................","................"],
+    latte: ["................","..........rR....",".........rR.....","........rR......","...WWwwwwwWl....","..wWoooYYootl...","...Wwwwwwwll....","...Wyaaaayys....","...WyaooaYos....","...WyaaaYYos....","...Wooooooos....","....Wwwwwls.....","....Wllllls.....",".....sssss......","................","................"],
+    tea: ["................","................",".....a...a......","....w...w.......",".....w...w......","...Wwwwwwwwl....","..wYYottttoYl...","..WttaooootWlls.","..WWwwwwwwll..s.","..wWrrYYrrplls..","...lwwYrwwls....","....slwwwls.....",".Wwyyyyyyyyywwl.","..llssssssssll..","................","................"],
+    coffee: ["................","...VssssssssV...","..sWllllllllls..","..sWBbbuurrYls..","..sWuuuuuuuuVs..","..slllllllllls..","..sVVVtVVVVVVs..","..sV..o.....Vs..","..sV.Wwwwwl.Vs..","..sV.wrooplwVs..","..sV.lwwwls.Vs..","..sVVVVVVVVVVs..","..sWWllllllsss..","..VVVVVVVVVVVV..","................","................"],
+    gauge: ["................","................","................","....sssssss.....","...sWwwwwwws....","..sWgggyyrrrs...",".sWggwwwwwrrrs..",".swgwwwWrwwwrs..",".swwwwwrwwwwws..",".swwwwRrwwwwws..",".swwwVssVwwwws..",".slllVVVVlllls..","..VVVVVVVVVVV...","................","................","................"],
+    gachamini: ["................",".....rrYrr......","....llWWlls.....","...lWbbYobbs....","..lWWrRPbguus...","..lbbPrggBbBs...","..sBYobBruYos...","...sBBulYogs....","..wyyyyyyyyyw...","..rPrRRrrYrrR...","..rPryYrlslrR...","..rPrRRrrsrrR...","..rRkkkkkkkRR...","..rRsssssssRR...","..RRRRRRRRRRR...","................"],
+    hammer: ["................","....VVVVVV......","..slWWWWllss....",".sWWlllllllsV...",".sllssssssssVV..",".sVVVVVVVVVsV...","..VVVYooYVVV....",".....mYYm.......",".....mYam.......",".....mYam.......",".....mram.......",".....mPrm.......",".....mrrm.......","......mm........","................","................"],
+  };
+  function buildProp(kind) { return fromRows(ROOM_TOOLS[kind], enamel); }
+  function shopIcon(id) { return fromRows(SHOP_ART[id], enamel).outlined(K); }
   // ---------------------------------------------------------------- room: furniture (drawn with the bottom edge on the footprint)
   // ---------------------------------------------------------------- room furniture
   // Drawn in the style of the original's room and café props: seen from above at three-quarters (a lit top over a
@@ -4704,10 +4470,11 @@
   // ---------------------------------------------------------------- build all
   function build() {
     const art = { maids: {}, monsters: {}, themes: {}, items: {}, ui: {}, fx: {} };
-    art.outfits = {};
+    art.outfits = {};art.cafeCast={};
     for (const m of Object.keys(MAIDS)) {
-      art.outfits[m] = {};
+      art.outfits[m] = {};art.cafeCast[m]={};
       for (const o of Object.keys(OUTFIT_STYLE)) {
+        art.cafeCast[m][o]=buildMaid(m,o);
         const s = miniMaid(m, o);
         s.burnt = burnt(s.down[0]);
         art.outfits[m][o] = s;
@@ -4743,16 +4510,16 @@
     art.decor = {};
     for (const k of ['treehouse', 'well', 'igloo', 'castle', 'podium', 'cane', 'stage', 'egg']) art.decor[k] = volume(softInk(bevel(buildDecor(k))), 0.8);
     art.bgTile = buildBgTile();
-    for (const k of ITEM_KEYS) art.items[k] = softInk(bevel(buildItem(k)));
+    for (const k of ITEM_KEYS) art.items[k] = softInk(buildItem(k));
     art.items.coin = [0, 1, 2, 3].map(buildCoin);
     art.ice = [buildIce(0), buildIce(1)];
     art.items.dust = [0, 1, 2].map(buildDust);
-    for (const k of Object.keys(UI)) art.ui[k] = fromRows(UI[k], UI_PAL);
+    for (const k of Object.keys(UI)) art.ui[k] = fromRows(UI[k], enamel);
     art.ui.weather = {};
-    for (const k of Object.keys(WEATHER_ICONS)) art.ui.weather[k] = fromRows(WEATHER_ICONS[k], WEATHER_PAL, 9);
+    for (const k of Object.keys(WEATHER_ICONS)) art.ui.weather[k] = fromRows(WEATHER_ICONS[k], enamel, 9);
     // status-bar badges like the original's: a gold sunburst with a green orb, and a bunny head
-    art.ui.emblem = fromRows(['...y.y...', '.y.yyy.y.', '..kGGGk..', 'yykGgwGky', '.yGgggGy.', 'yykGggGky', '..kGGGk..', '.y.yyy.y.', '...y.y...'], { y: '#ffc020', k: '#000000', G: '#2e8a2a', g: '#6ad04a', w: '#e8ffd0' });
-    art.ui.bunny = fromRows(['.o...o.', 'oio.oio', 'oio.oio', 'owoooow', 'owwwwwo', 'owewewo', 'owwnwwo', '.owwwo.', '..ooo..'], { o: '#e89ab4', i: '#ffb6cc', w: '#ffffff', e: '#6a3a50', n: '#ff8aa8' });
+    art.ui.emblem = fromRows(['....Y....','.o.yyy.o.','..oGGGo..','.yGWhgGy.','YyGhggGyY','.yGggGGy.','..oGGGo..','.o.yyy.o.','....Y....'],enamel);
+    art.ui.bunny = fromRows(['.d...d.','dWd.dWd','dPd.dPd','dWdddWd','dWWWWWd','dkWWwkd','dPwrwPd','.dwpwd.','..ddd..'],enamel);
     art.fx.star = [buildStar(0), buildStar(1)];
     art.fx.heart = buildHeartFx();
     art.fx.sparkle = [0, 1, 2].map(buildSparkle);
@@ -4795,14 +4562,14 @@
     art.room.furnParts.fishFlip = art.room.furnParts.fish.map((f) => f.flipped());
     for (const k of ['bunny', 'stripe', 'strawberry', 'night', 'lace', 'shoji']) art.room.walls[k] = [buildWall(k, 0), buildWall(k, 1)];
     for (const k of ['wood', 'carpet', 'checker', 'tatami']) art.room.floors[k] = [buildFloor(k, 0), buildFloor(k, 1)];
-    for (const k of ['daifuku', 'honeycake', 'icecream', 'matcha', 'drink', 'novel', 'charm', 'bouquet', 'ribbon']) art.room.gifts[k] = softInk(bevel(buildGift(k)));
+    for (const k of ['daifuku', 'honeycake', 'icecream', 'matcha', 'drink', 'novel', 'charm', 'bouquet', 'ribbon']) art.room.gifts[k] = softInk(shopIcon(k));
     art.room.food = {};
-    for (const k of ['cake', 'pudding', 'latte', 'tea']) art.room.food[k] = softInk(bevel(buildFood(k)));
+    for (const k of ['cake', 'pudding', 'latte', 'tea']) art.room.food[k] = softInk(shopIcon(k));
     // her face for where she is shown big
     art.faceBig = {};
     for (const m of Object.keys(MAIDS)) { art.faceBig[m] = {}; for (const key of Object.keys(BIG_FACES)) art.faceBig[m][key] = bigFace(m, key); }
     art.shop = {};
-    for (const k of ['coffee', 'gauge', 'gachamini', 'hammer']) art.shop[k] = softInk(bevel(buildShopProp(k)));
+    for (const k of ['coffee', 'gauge', 'gachamini', 'hammer']) art.shop[k] = softInk(shopIcon(k));
     if (ROW_ERRORS.length) throw new Error('sprite rows:\n' + ROW_ERRORS.join('\n'));
     // floors and walls keep their low-contrast texture (grass blades, drift lines, sugar grain): tile those, not tidy
     const keep = new Set([art.bgTile, art.room.walls, art.room.floors]);
@@ -5117,4 +4884,311 @@ ART.build=()=>{
  }
  return art
 }
+})();
+
+;(() => {
+ const base = ART.build;
+ ART.build = () => {
+  const art=base(), {Pix,mix}=PX, R=art.room, C=art.themes.classroom;
+  function stitch(p,x,y,rows,pal){
+   rows.split('/').forEach((s,j)=>[...s].forEach((k,i)=>{if(pal[k])p.set(x+i,y+j,pal[k])}));
+  }
+  // Alternating ash planks with grain following the long edge.
+  R.floors.wood.forEach((p,i)=>{
+   for(let y=0;y<16;y+=4){
+    const n=(y/4+i*3)%4,x=[3,11,6,14][n];
+    p.rect(0,y,16,4,['#ecac74','#f1b97e','#e9ac77','#efb17b'][n]);
+    p.hline(0,y,16,'#f3ba82');p.hline(0,y+3,16,'#ce885e');
+    p.vline(x,y,3,'#c9835b');p.vline(x+1,y,3,'#f5be89');
+    p.hline(n%2?2:10,y+2,4,'#df9965');
+    if(!n)stitch(p,6,y+1,'..aaa./aa..aa',{a:'#d69060'});
+   }
+  });
+  for(const [key,pair] of Object.entries(R.floors))for(const p of pair){
+   if(key==='checker'){p.hline(0,0,16,'#fffaff');p.vline(15,0,16,'#d2bcd4');p.hline(3,4,5,'#fffafa');p.hline(2,5,3,'#fffafa')}
+   if(key==='carpet')for(const x of [0,8])for(const y of [0,8])stitch(p,x,y,'...a.../.aa.aa./.a...a./a..b..a/.a...a./.aa.aa./...a...',{a:'#f7afc7',b:'#ffe6de'});
+   if(key==='tatami')for(let x=2;x<15;x+=4)p.set(x,1,'#99bc73');
+  }
+  const ink='#211c35',shine='#fff0ac';
+  for(const [i,p] of C.wallTop.entries()){
+   p.rect(2,2,12,11,'#674455');p.rect(3,2,10,10,ink);
+   for(const x of [4,9]){
+    p.rect(x,3,3,8,i?'#e97c42':'#4c689e');p.rect(x,3,3,4,i?'#ffc467':'#789bca');
+    p.vline(x,3,1,shine);p.hline(x,7,3,'#382c49');
+    p.hline(x,8,2,i?shine:'#90c4d4');p.set(x+1,9,i?'#ffda7f':'#79a5c3')
+   }
+   p.hline(1,12,14,'#ce8a61');p.hline(2,13,12,'#673e4a');
+   if(!i)stitch(p,2,8,'.l..p...l.../..glgl.ll.p./lgghgglgglg./.ggggggggg../.rrrrrrrrrr./..bbbbbbbb..',{l:'#80ae75',g:'#276060',p:'#ff9282',h:'#ffe28a',r:'#bb6051',b:'#663849'})
+  }
+  for(const p of [C.hard,C.hard2]){
+   p.hline(2,17,12,'#617391');p.hline(1,18,14,'#30314b');
+   p.vline(13,10,7,'#434668');p.hline(3,16,10,'#353451');
+   p.hline(2,8,12,'#94afbf');p.hline(10,8,4,'#56718b');
+  }
+  stitch(C.hard,1,1,'..l....h...l../.lggh.llg.llg./hgldg.ggdgldg./.gdgllgddgdd../..dghgddlgd.../...ggd..g...../...d....d.....',{l:'#75aa8a',h:'#c5cd83',g:'#377a71',d:'#1d4655'});
+  stitch(C.hard2,4,1,'..iiii../.iggggi./.igwwgi./.iwywgi./.igyygi./.irrrri./iiiiiiii',{i:ink,g:'#ffaf58',w:'#fffce0',y:shine,r:'#c4624b'});
+  C.soft.forEach((p,i)=>{
+   p.vline(14,2,16,'#85434a');p.hline(2,2,11,'#ecaa69');p.hline(3,7,10,'#b16244');
+   p.hline(2,17,12,'#dc8150');p.hline(2,18,12,'#5f3446');
+   for(const x of [2,12]){p.vline(x+1,10,7,'#97464a');p.set(x,16,'#673143');p.set(x,15,'#f9b76a')}
+   if(i!==1)stitch(p,4,10,'iiiiiiii/bbbbbbbi/brrrrrri/brrggrri/brrddrri/baaaaaai/iiiiiiii',{i:'#582e40',b:'#f4a65f',r:'#b95c41',g:shine,d:'#74374a',a:'#d67b49'});
+   const pal={i:'#643045',c:'#ce4056',a:'#ff7971',g:'#ffc578',w:'#ffefbd',b:'#ab715c',d:'#773c45',v:'#548476'};
+   stitch(p,4,1,['.iiiiii./iaccgcci/icccgcci/icccgcci/iwwwwwwi/.dddddd.','......../....vv../..gvvg../.gvvg.../.ddd..../........','.iiiiii./.iwwwwi./.iwbbwi./.iwwwgi./.iwbwwi./.iddddi.'][i],pal)
+  });
+  // Small themed details concentrate on the top plane of stationary obstacles.
+  const garden=art.themes.garden;
+  for(const p of [garden.hard,...garden.soft]){
+   const leaf={h:'#b1d863',l:'#79b755',g:'#458747',s:'#1d5144'};
+   for(const [x,y] of [[1,10],[9,13],[3,15]])stitch(p,x,y,'.hl.g/lggls/.gss.',leaf);
+   if(p===garden.hard)for(const [x,y] of [[3,3],[8,5],[1,6]])stitch(p,x,y,'.hh../lglhl/.sggs/..s..',leaf)
+  }
+  for(const [key,t] of Object.entries(art.themes)){
+   if(key==='classroom'||key==='garden')continue;
+   for(const p of [t.hard,...t.soft]){
+    for(let y=1;y<p.h-1;y++)for(let x=1;x<p.w-1;x++){
+     if(!p.solid(x,y))continue;
+     const edge=x===p.w-2||y===p.h-2,glint=(y===2&&x<8)||(x===2&&y<6);
+     if(edge||glint)p.set(x,y,mix(p.get(x,y),edge?'#372347':'#ffedbb',edge?.22:.18))
+    }
+   }
+  }
+  // Material pass. Indexing and dimensions match the atlas used by the battle renderer.
+  const {snow,candy,toy,jewel,lab}=art.themes;
+  const frost={w:'#fffeff',a:'#dbf8ff',b:'#a3daff',c:'#739fdc',d:'#5f73a2',e:'#bfe2fc',g:'#236578',l:'#398d8b'};
+  const mark=(p,x,y,s,pal)=>stitch(p,x,y,s,pal);
+  const ice=snow.hard;
+  ice.rect(1,2,14,16,frost.b);
+  mark(ice,1,1,'..wwwwwwwwww../.wwaaaaaawwwe./wwaaaaaawwweee/waaaaawwweeeeb/wwwwwwwwwwwwww/abbbbbbaawwbbc/abbbbbaawwbbbc/abbbbaawbbbbbc/abbbaawbbbbbbc/abbaawbbbbbbac/abaawbbbbbbabc/aaawbbbbbbabbc/aawbbbbbbabbbc/awbbbbbbabbbbc/abbbbbbabbbccc/abbbbbbbbbcccc/accccccccccccd/dddddddddddddd',frost);
+  for(const [x,y] of [[5,4],[3,9],[6,14]])mark(snow.hard2,x,y,'..w.../.wwaa./waabbb/.bgg.b/..g...',frost);
+  snow.soft.forEach((p,i)=>{
+   const ball=(x,y)=>mark(p,x,y,'..ddd../.dwwwd./dwwwaad/dwwaaad/dwaabbd/.dbbcd./..ddd..',frost);
+   ball(0,10);ball(9,10);ball(i===1?3:4,4);ball(5,12);
+   p.hline(1,17,3,frost.a);p.hline(12,17,3,frost.b)
+  });
+  snow.wallTop.forEach((p,i)=>{
+   p.rect(0,0,16,16,'#7494ca');p.rect(0,6,16,10,'#a3c5e4');
+   for(let x=0;x<16;x++){
+    const y=5+Math.floor(Math.abs(x-(i?3:12))/2);
+    p.vline(x,y,15-y,'#6687b5');p.vline(x,y,2,'#d1eafa')
+   }
+   for(const x of [0,7])mark(p,x,(i===(x?1:0)?1:4),'....w..../...waw.../...aga.../..wagaa../..agggb../.wawagab./.agggggb./waaaabbab/.ggggggg./...ddd...',frost);
+   p.hline(0,13,16,frost.w);p.hline(0,14,16,frost.b);p.hline(0,15,16,frost.d)
+  });
+  const sugar={d:'#70273e',r:'#d62d51',p:'#ff6482',h:'#ffb299',w:'#fffbe5',s:'#de9aab',g:'#2e644c',l:'#7ebd50',a:'#d1ea75',y:'#ffcf75'};
+  candy.soft.forEach((p,i)=>{
+   mark(p,1,0,'......gg....../..gg.gl..gg.../..glggg.glg.../...laagllg..../..ggllglgggg../.prglgrglgrdd./phhrgrrrgrrrd./pwwprprrrrrdd./pwhprrrryrrdd.',sugar);
+   for(const [x,y] of [[4,10],[8,12],[6,15],[11,9],[10,15]]){
+    p.set(x,y,sugar.y);p.set(x,y+1,sugar.d)
+   }
+   if(i===1)mark(p,8,2,'.w.w./wwyww/.wyw./..w..',sugar)
+  });
+  const pole=candy.hard;
+  for(let y=5;y<18;y++)for(let x=2;x<14;x++){
+   const berry=((x+y)%8)<4;
+   pole.set(x,y,(berry?[sugar.p,sugar.h,sugar.r,sugar.d]:['#fff2d6',sugar.w,'#ffe3de',sugar.s])[x<4?0:x===4?1:x<11?2:3]);
+  }
+  mark(pole,2,1,'..ssssssss../.swwwwwwwps./swppprrrrpds/swwwwwwwwpps/.sswwssspss.',sugar);
+  pole.hline(2,18,12,'#aa5668');
+  candy.wallTop.forEach((p,i)=>{
+    p.rect(0,0,16,15,'#b76175');
+    for(let x=0;x<16;x+=4){p.rect(x,1,3,11,'#e79785');p.vline(x,2,9,'#fbb99c')}
+    mark(p,0,0,'wwwwwwwwwwwwwwww/wwwwwwwwwwwwwwww/wwaawwwwwaawwwww/ss..wwwws..swwws/....swws....sws./.....ss......s..',{...sugar,a:'#ffe2ca'});
+    if(i)mark(p,4,2,'...lllg./.ggalg../..ggrrd./.phpyrrd/pwwrryrd/prryrrdd/.ryrrdd./..rrdd../...dd...',sugar);
+    else mark(p,4,3,'...ss.../..swws../.swwwws./swwwhhhs/swhhhhhs/.rrrrrr./.pyppyp./..dddd..',sugar);
+    p.hline(0,11,16,sugar.w);p.hline(0,12,16,sugar.s)
+  });
+  const box={d:'#593052',f:'#bc4763',r:'#f36382',p:'#ff9a9b',h:'#ffceae',y:'#ffe17b',w:'#fff4d2',b:'#4460a8'};
+  mark(toy.hard,1,0,'hhhhhhhhhhhhhh/hppppppppppppr/hpphhpppppprrr/prrrrrrrrrrrrf/ffffffffffffff',box);
+  toy.hard.rect(2,7,12,11,box.w);
+  mark(toy.hard,4,9,'...bb.../..bhhb../..bhhb../.bbbbbb./.bhhhhb./bb....bb/bb....bb',box);
+  toy.hard.hline(2,7,12,box.h);toy.hard.vline(2,7,11,box.h);
+  toy.hard.hline(2,18,12,box.f);
+  toy.soft.forEach((p,i)=>{
+   const dark=['#294179','#20564d','#922948'][i],light=['#99dcff','#c3ed76','#ffa08a'][i];
+   mark(p,2,3,'.....wh...../....wyyp..../...wyyyyp.../..wyyffyyp../.wyyyffyyyp./pppppppppppp',box);
+   p.rect(4,11,8,6,dark);
+   mark(p,5,11,['.wwww./.wbbh./.wbbh./.wwww./.hbbh.','..ww../.wwwh./.wwwh./.wwwh./.wwwh.','.wwww./.wbbh./.wbbh./.wwww./.hbbh.'][i],{w:box.w,b:light,h:box.h});
+   p.hline(2,17,12,light);p.vline(13,10,7,dark);p.set(2,10,box.w)
+  });
+  toy.wallTop.forEach((p,i)=>{
+    p.hline(1,1,14,'#e195a1');p.hline(1,13,14,'#1e1736');
+    for(let x=3;x<=11;x+=2){
+     const h=2+((x*5+i*4)%7);
+     for(let y=0;y<h;y+=2)p.set(x,10-y,y>4?box.r:y>2?box.y:'#61d8ce')
+    }
+  });
+  const gold={i:'#663143',d:'#a05628',o:'#e79524',g:'#ffce45',h:'#fff294',w:'#fffbed'};
+  jewel.soft.forEach((p,i)=>{
+   const [b,l,d]=[['#ec416a','#ffb893','#ad204d'],['#44d79f','#bcffc7','#126f70'],['#b07af2','#ffd0ff','#7041ac']][i];
+   mark(p,4,2,'.illlli./ilwwbbdi/ibbbdddi/.ibbbdi./..iddi..',{...gold,b,l,d});
+   for(const [x,y] of [[4,9],[8,11],[1,13],[5,15],[10,14]])mark(p,x,y,'.hhh./hwggo/ogood/.ddd.',gold)
+  });
+  mark(jewel.hard,2,1,'...icccci.../..iawwwabi../.iawwwaabbi./iawwwaabbbbi/iawwaabbbcci/iaaaabbbbcci/ibbbbbbbccci/ibbabbccccdi/.ibbbccccdi./..iccccddi../...iddddi...', {i:'#292551',w:'#f1ffff',a:'#83f4fc',b:'#3699df',c:'#3b56b8',d:'#382e82'});
+  mark(jewel.hard,2,12,'hg..oddo..gh/.hgggoogggh./..dooggood../...dohhod.../..hhhhhhhh../.wggggggggd./.dddddddddd.',gold);
+  mark(jewel.hard2,1,4,'..wwwwwwwwww../.wbaawwwaaabw./wbbaawwaaabbbw/wwwwwwwwwwwwww/.abbaaawaabcc./..bbaaawaabc../...bbaaaabc.../....cbawbc..../.....cawc...../......cw......',frost);
+  jewel.wallTop.forEach((p,i)=>{
+   p.rect(0,0,16,16,'#522349');p.hline(0,0,16,gold.g);
+   mark(p,0,1,'hgo..........ogh/.hgo........ogh./..hgo......ogh../...hgo....ogh.../....hgo..ogh..../.....hgoogh...../......ohho......',gold);
+   mark(p,5,5,'..gg../.ghhg./glbbdg/gbbddg/.gddg./..gg..',{...gold,l:'#fff5ea',b:i?'#ff5e89':'#53dadd',d:i?'#ac245c':'#3268ab'});
+   p.hline(0,12,16,gold.h);p.hline(0,13,16,gold.o);p.hline(0,14,16,gold.d)
+  });
+  const steel={i:'#212039',d:'#34375c',m:'#59648a',a:'#8ca5c2',w:'#d3f5fc',c:'#54f6ef',g:'#329ca7',r:'#fc525a',o:'#f09a39',y:'#ffda70'};
+  const pc=lab.hard;
+  pc.rect(1,5,14,13,steel.m);pc.rect(2,6,12,10,steel.i);
+  mark(pc,3,7,'gggggggggg/gddddddddg/gdddcddddg/gdddcddcdg/gcccdccdcg/gddddddddg/gggggggggg',steel);
+  pc.hline(1,17,14,steel.a);pc.hline(3,16,6,steel.d);pc.set(12,16,steel.c);
+  lab.soft.forEach((p,i)=>{
+    p.hline(1,3,14,steel.y);p.hline(4,4,8,'#a8532b');p.hline(4,5,8,steel.o);
+    for(const x of [0,13]){
+     p.rect(x,6,3,13,steel.d);p.vline(x+1,7,11,steel.m);
+     for(const y of [7,16])p.set(x+1,y,steel.w)
+    }
+    p.hline(2,17,12,'#b9632b');p.hline(2,18,12,steel.d);
+    mark(p,5,6,'iiiiii/maaaam/miggim/maaaam/iiiiii',steel)
+  });
+  for(const [i,p] of lab.floor.entries()){
+   p.hline(2,1,12,'#8b93ab');p.vline(14,3,10,'#69708e');
+   if(i)for(const x of [4,7,10]){p.hline(x,12,2,'#616c87');p.hline(x,13,2,'#939fb7')}
+  }
+  for(let y=0;y<16;y+=8){
+    lab.wall.hline(0,y,16,steel.d);lab.wall.hline(0,y+1,16,steel.a);
+    lab.wall.rect(6,y+3,4,3,steel.i);lab.wall.hline(7,y+4,2,steel.c)
+  }
+
+  // Only the ground gets quiet variation. Preserve the two original tile parities.
+  for(const t of [snow,candy,toy,jewel]){
+    const originals=t.floor;
+    t.floor=Array.from({length:t===toy||t===jewel?2:8},(_,n)=>{
+      const p=originals[n%2].map(c=>c);
+      const wash=(x,y,w,h,color,strength)=>{
+        for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)
+          p.set(i,j,mix(p.get(i,j),color,strength));
+      };
+      if(t===snow){
+        const x=2+n%4,y=4+n%6;
+        wash(x,y,6,1,'#f2fdff',.25);wash(x+4,y-1,6,1,'#ffffff',.24);
+        wash(x+2,y+1,3,1,'#8292cc',.19);
+        if(n===3){wash(3,3,1,2,'#709ac4',.28);wash(6,5,1,2,'#709ac4',.28)}
+      }else if(t===candy){
+        wash(0,0,16,16,n%2?'#e9b098':'#e399ae',.24);
+        wash(1,1,14,1,'#ffefdf',.31);wash(1,2,1,12,'#fff6ed',.23);
+        wash(2,14,13,1,'#825273',.16);wash(14,2,1,12,'#825273',.12);
+        if(n===5||n===2)for(const y of [5,10])for(const x of [5,10]){
+          wash(x,y,2,1,'#864b5c',.21);wash(x,y+1,2,1,'#fff1bf',.26)
+        }
+      }else if(t===toy){
+        for(let j=1;j<16;j+=4){
+          wash(j,1,2,1,'#fff2c9',.38);wash(1,j,1,2,'#fff2c9',.38);
+        }
+        wash(0,15,16,1,'#683b65',.18);wash(15,0,1,15,'#683b65',.17);
+      }else{
+        wash(0,0,16,16,'#53254d',.17);
+        for(let j=0;j<5;j++){
+          wash(3+j,7-j,1,1,'#ffca69',.29);wash(8+j,3+j,1,1,'#ffca69',.22);
+          wash(3+j,8+j,1,1,'#673042',.25);wash(8+j,12-j,1,1,'#673042',.25)
+        }
+      }
+      return p
+    })
+  }
+  // Short rim accents on the outer wall, away from the playable area.
+  for(const x of [2,12]){
+    toy.wall.vline(x,2,12,'#5d5076');toy.wall.set(x,3,'#e19a87');
+    toy.wall.set(x,12,'#8573a0')
+  }
+  mark(toy.wall,5,4,'..yy../..yy../hyyyyh/.yyyy./.yppy./.p..p.',{h:'#f6c994',y:'#dc8978',p:'#985573'});
+  mark(jewel.wall,3,2,'....oo..../...o..o.../..o.oo.o../.o.oggo.o./o.oghhgo.o/o.oghhgo.o/.o.oggo.o./..o.oo.o../...o..o.../....oo....',{o:'#91414d',g:'#d37b52',h:'#fec46b'});
+  for(let x=0;x<16;x+=4){
+    snow.wall.hline(x,1,4,frost.w);snow.wall.hline(x,2,4,frost.a);
+    snow.wall.vline(x+1,3,x%8?2:4,frost.b);snow.wall.set(x+1,3,frost.w)
+  }
+
+
+  return art
+ };
+})();
+
+// 28: pixel enamel, sewn borders and themed hardware. Keep the exact collision silhouettes.
+(()=>{
+ const build=ART.build;
+ ART.build=(...args)=>{
+  const a=build(...args),r=a.room,{Pix,mix}=PX,done=new WeakSet();
+  const warmth='#fff1ba',shade='#452850';
+  function wash(p,x,y,col,k){
+   if(!p.solid(x,y))return;
+   const c=p.get(x,y);if(c[3]===255)p.set(x,y,mix(c,col,k))
+  }
+  function finish(o,kind){
+   if(!o||typeof o!=='object'||done.has(o))return;
+   done.add(o);
+   if(!(o instanceof Pix)){for(const v of Object.values(o))finish(v,kind);return}
+   const p=o,{w,h,d}=p, data=d.slice();
+   // Use the source clusters to find lit corners. Never sample the processed frame.
+   function light(x,y){
+    if(x<0||y<0||x>=w||y>=h)return -1;
+    const i=4*(y*w+x);
+    return data[i+3]?(data[i]+data[i+1]*2+data[i+2])>>2:-1
+   }
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const v=light(x,y);if(v<0)continue;
+    if(kind==='floor'){wash(p,x,y,'#94788b',.075);continue}
+    if(kind==='fx'){
+     if(v>224)wash(p,x,y,'#fffadb',.36);
+     else if(v>135)wash(p,x,y,'#ffad60',.13);
+     else wash(p,x,y,'#b73263',.16);
+     continue
+    }
+    const u=light(x,y-1),l=light(x-1,y),b=light(x,y+1),rt=light(x+1,y);
+    const actor=kind==='cast',gloss=kind==='enamel';
+    if(v<62){if(v>20)wash(p,x,y,'#251431',.24);continue}
+    if(v>241)continue;
+    const top=u<v-29,left=l<v-33,foot=b<v-32,right=rt<v-32;
+    if(top&&left&&v>120&&(rt===v||b===v))wash(p,x,y,'#fff9e6',gloss?.56:actor?.31:.39);
+    else if(top&&v>115)wash(p,x,y,warmth,gloss?.24:.15);
+    else if(foot||(!actor&&right&&!left))wash(p,x,y,shade,gloss?.23:actor?.12:.17);
+    else if(v<115)wash(p,x,y,'#381c48',.10);
+    else if(v>178)wash(p,x,y,'#ffe1be',.085);
+   }
+  }
+  finish([a.outfits,a.cafeCast,a.monsters,a.bosses,a.faceBig,r.bunny],'cast');
+  const boss=a.bossSet;
+  a.bossSet=(...params)=>{const b=boss(...params);finish(b,'cast');return b};
+  finish([a.items,a.ui,a.shop,a.bombs,a.bomb,r.gifts,r.food,r.vacuum,r.book,r.cup,r.broom,r.glove,r.emotes],'enamel');
+  finish([a.fx,a.flame],'fx');
+  for(const t of Object.values(a.themes))finish(t.floor,'floor');
+  finish(a,'wood');
+  const sw={i:'#7e4058',s:'#bd6961',m:'#ffb564',g:'#ffe490',w:'#fff7d9',p:'#ed6385',v:'#578999',a:'#bffafa'};
+  function motif(p,x,y,rows,pal=sw){
+   rows.split('/').forEach((line,j)=>[...line].forEach((c,i)=>{if(pal[c])wash(p,x+i,y+j,pal[c],1)}))
+  }
+  const T=a.themes;
+  motif(T.cafe.hard,3,5,'wwwwwwwwww/....s...../....s...../....s...../..gms.gm../..sis.si../....s...../....s...../....s...../ssssssssss');
+  motif(T.toy.hard,5,6,'..gg../.gwwg./ggmwgg/.gmmg./..ss..');
+  motif(T.lab.hard,3,11,'aa.vvv.mmg');
+  motif(T.snow.hard,10,6,'.a./awa/.a.');
+  motif(T.jewel.hard,4,4,'.a./awa/.a.');
+  motif(T.garden.hard,4,4,'.w./wmw/.w.');
+  motif(T.candy.hard,5,5,'ww/w.');
+  motif(T.classroom.hard,6,11,'gggm/.ss.');
+  const F=r.furniture;
+  motif(F.vase,5,16,'vvvvvv/vavaav/.vvvv.');
+  motif(F.sandbag,6,7,'..i../.imi./imwmi/.imi./..i..');
+  motif(F.sofa,6,12,'.w..w..w..w..w..w.');
+  for(const k of ['bunny','stripe','strawberry','night','lace','shoji']){
+   r.walls[k].forEach((p,i)=>{
+    for(let x=0;x<16;x++){
+     wash(p,x,16,shade,.23);wash(p,x,17,warmth,.31);
+     if(x%8===2)wash(p,x,20,shade,.22);
+    }
+    if(k==='shoji')return;
+    for(const [x,y] of [[2,3],[13,12]]){
+     const col=k==='night'?'#fff6ca':'#cf708d';
+     wash(p,x,y,col,k==='night'?.88:.34);
+     for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])wash(p,x+dx,y+dy,col,.16)
+    }
+   })
+  }
+  for(const p of r.floors.carpet)for(let i=1;i<16;i+=4)wash(p,i,0,'#fffbdb',.51);
+  return a
+ }
 })();

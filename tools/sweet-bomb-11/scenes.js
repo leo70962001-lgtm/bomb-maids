@@ -552,7 +552,77 @@
     yukino: (t) => [Math.sin(t * 0.025) * 4, Math.sin(t * 0.05) * 2],
   };
   const shown = { key: null, emo: 'normal', since: 0, prev: null, slot: 0 };
+  // One beat on the board, a reaction cut, then the character's signature pose.
+  const encoreCast={
+    berry:{color:'#ae1548',accent:'#ffcc66',cue:48,
+      win:['excited','peace','亮晶晶！下班囉！','ピカピカ！お仕事完了！','All shiny! Time to go!'],
+      fail:['panic','cry','嗚，下次我會躲快點！','ううっ、次はもっと速く！','Ouch! Faster next time!']},
+    honey:{color:'#9c4219',accent:'#ffe583',cue:55,
+      win:['wonder','gift','辛苦了，這是給你的！','お疲れさま！プレゼントだよ♪','A little gift for you!'],
+      fail:['fluster','pout','連奶油都飛走了……','クリームまで飛んじゃった…','There goes the frosting…']},
+    yukino:{color:'#234477',accent:'#99f3ff',cue:60,
+      win:['serious','excited','任務完成，分秒不差。','任務完了。計算通りです。','Right on schedule.'],
+      fail:['surprise','sad','哪一步算錯了呢……','どこで計算を間違えたの…','Where did I go wrong?']},
+    yoru:{color:'#592b83',accent:'#f7c6ff',cue:65,
+      win:['calm','tender','安靜了。要喝杯茶嗎？','静かね。お茶にする？','Quiet at last. Tea?'],
+      fail:['surprise','pout','……再來一次，這次換我。','……もう一度。次は私の番。','One more try. My turn.']}
+  };
+  const stillResult=matchMedia('(prefers-reduced-motion: reduce)');
+  const cards=new Map();
+  function playEncore(w){
+    const win=w.state==='clear',m=w.maids[0],k=m.maidKey,c=encoreCast[k];
+    const kind=win?'win':'fail',line=c[kind],t=w.stateT-20,still=stillResult.matches||E.animOn===false;
+    const language=G.LANG==='ja'?1:G.LANG==='en'?2:0;
+    const reason=win?'win':w.failReason==='time'?'time':'ko';
+    const W=E.SW,L=-E.sideW,wide=W>370,center=W*(wide?.25:.215),right=W*(wide?.723:.718);
+    const scale=Math.min(1,(W-right-5)/111);
+    const ease=u=>still?1:1-Math.pow(1-Math.min(1,Math.max(0,u)),3);
+    const key=[k,reason,language].join('/');
+    const art=(id,src,x,y,b,h,alpha=1)=>E.art('encore-'+id,src,L+x,y,b,h,[0,0,b,h,b,h],null,{opacity:alpha});
+    if(!cards.has(key)){
+      const title={win:['委託完成！','お掃除完了！','Job complete!'],time:['時間到了','時間切れ','Time’s up!'],ko:['被炸飛了','吹き飛ばされた！','Blown away!']}[reason][language];
+      const dark=win?c.color:'#402442',edge=win?'#fff0b4':'#ffdbed',gold=c.accent;
+      const svg=(b,h,body)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+b*4+'" height="'+h*4+'" viewBox="0 0 '+b+' '+h+'" style="font-family:Meiryo,Microsoft JhengHei,Arial,sans-serif;font-weight:900" stroke-linejoin="round">'+body+'</svg>');
+      const text=(x,y,size,label,fill,extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+fill+'" '+extra+'>'+label+'</text>';
+      const star='<path d="M0-5L1.4-1.4L5 0L1.4 1.4L0 5L-1.4 1.4L-5 0L-1.4-1.4Z" fill="'+gold+'"/>';
+      const stamp=svg(224,112,
+       '<g transform="translate(112 19)"><path d="M-40-10H40L34 0L40 9H-40L-34 0Z" fill="'+dark+'" stroke="'+edge+'"/>'+text(0,3.5,10,k.toUpperCase(),edge,'letter-spacing="1.6"')+'</g>'+
+       '<g transform="translate(59 18)">'+star+'</g><g transform="translate(165 18)">'+star+'</g>'+
+       '<g transform="rotate(-4 112 55)">'+text(112,65,language===2?25:22,title,dark,'stroke="'+dark+'" stroke-width="6"')+text(112,62,language===2?25:22,title,'#fffbed','stroke="'+dark+'" stroke-width="3.5" paint-order="stroke"')+
+       '<path d="M3 79H221L210 91L221 103H3L14 91Z" fill="'+dark+'" stroke="'+edge+'" stroke-width="1.5"/><path d="M17 83H207M17 99H207" stroke="'+gold+'" stroke-dasharray="2 2"/>'+
+       text(112,95.4,12.5,win?'STAGE CLEAR':'TRY AGAIN',edge,'letter-spacing="2.5"')+'</g>');
+      const talk=svg(220,42,'<path d="M26 4H197Q216 4 216 20T197 37H26Q8 37 8 20L1 10L14 12Q17 4 26 4Z" fill="#fff9e9" stroke="'+dark+'" stroke-width="2"/>'+text(112,25,language===2?11.5:12.3,line[language+2],dark));
+      const ring=svg(240,240,'<circle cx="120" cy="120" r="116" fill="'+dark+'" opacity=".24"/><g stroke="'+edge+'" fill="none"><circle cx="120" cy="120" r="112" stroke-width="2"/><circle cx="120" cy="120" r="106" stroke-dasharray="2 4" stroke-width="2.5"/></g>');
+      cards.set(key,{stamp,talk,ring})
+    }
+    const {stamp,talk,ring}=cards.get(key);
+    const fade=ease(t/18),slide=ease(t/24),cut=c.cue;
+    E.artShade(1-fade);
+    E.rect(0,0,320,240,'rgba(40,20,50,'+fade*.94+')');
+    if(!still)art('motion','tools/sweet-bomb-11/encore17/'+k+'-'+kind+'.webp',0,0,W,240,fade);
+    const radius=wide?116:91;
+    art('seal',ring,center-radius,122-radius,2*radius,2*radius,fade);
+    const outfit=wearing(k),pose=outfit||STAND[k][line[still||t>=cut?1:0]];
+    const z=Math.min((wide?240:212)/pose.h,(wide?218:164)/pose.w);
+    const h=pose.h*z,b=pose.w*z;
+    const x=Math.max(1,center-pose.eye[0]*z)-(1-slide)*46;
+    const y=240-h;
+    if(!still&&!outfit&&t<cut){const next=STAND[k][line[1]];E.art('encore-pose-b',next.src,L+x,y,b,h,[0,0,next.w,next.h,next.w,next.h],null,{opacity:0})}
+    E.art(t>=cut&&!outfit?'encore-pose-b':'encore-pose-a',pose.src+(still?'?still=1':''),L+x,y,b,h,[0,0,pose.w,pose.h,pose.w,pose.h],null,{opacity:slide});
+    const stampIn=ease((t-8)/22),quoteIn=ease((t-cut)/14);
+    const rise=still?0:win?12:-10;
+    art('stamp',stamp,right-112*scale+(1-stampIn)*58,109-56*scale+rise*(1-stampIn),224*scale,112*scale,stampIn);
+    art('quote',talk,right-110*scale,117+56*scale+10*(1-quoteIn),220*scale,42*scale,quoteIn);
+    if(!still&&!outfit&&Math.abs(t-cut)<7){
+      const flash=1-Math.abs(t-cut)/7;
+      art('flash','data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#fff2d1"/></svg>'),0,0,W,240,flash*(win?.74:.34))
+    }
+  }
+
+
+
   function drawSidePanel(ctx) {
+    if(E.scene===SC.play&&SC.play.world.stateT>20&&['clear','fail'].includes(SC.play.world.state))return;
     const PW = E.sideW;
     if (!SAVE || PW <= 0) return;
     const p = portraitFor(E.scene);
@@ -996,7 +1066,7 @@
     enter() {
       this.t = 0;
       this.phase = 'press';
-      this.trayAt=null;
+      this.trayAt=null;this.fold=0;this.folded=false;
       this.turn=0;this.spin=null;this.dragTray=null;
       this.sel = 0;
       this.settings = false;
@@ -1014,11 +1084,12 @@
         const ld = E.menuDir();
         if (ld === 'left' || ld === 'right') cycleLang(ld === 'left' ? -1 : 1);
         if (E.pointer.pressed && E.pointer.y >= 216) { const x=E.pointer.x;if(x>=76&&x<244)cycleLang(Math.floor((x-76)/56)-G.LANGS.indexOf(G.LANG));else cycleLang(x<76?-1:1); E.input.tapped = false; return; }
-        if (E.menuPressed('a') || E.menuPressed('start') || E.menuPressed('b') || E.input.tapped) { A.unlock(); A.sfx('confirm'); this.phase = 'menu';this.trayAt=this.t; A.playMusic('title'); }
+        if (E.menuPressed('a') || E.menuPressed('start') || E.menuPressed('b') || E.input.tapped) { A.unlock(); A.sfx('confirm'); this.phase = 'menu';this.fold=0;this.folded=false;this.trayAt=this.t; A.playMusic('title'); }
         E.input.tapped = false;
         return;
       }
       if (this.settings) return this.updateSettings();
+      if(E.foldTitle(this))return;
       const d = E.menuDir();
       if(d==='left'||d==='up'||d==='right'||d==='down')E.turnTray(this,d==='left'||d==='down'?-1:1);
       const choose=E.trayInput(this,E.pointer);
@@ -1073,8 +1144,8 @@
       E.sweetTitle(this,t,portraitFor(this).key||'berry');
       if(this.settings&&emblem.naturalWidth)E.ctx.drawImage(emblem,45,14,230,115);
       if(this.phase==='press')return;
-      hint(({zh:'方向鍵 選擇　Z 決定　X 返回',ja:'方向キー 選択　Z 決定　X 戻る',en:'Arrows  Move    Z  OK    X  Back'})[G.LANG]);
-      if(SAVE.coins)coinLabel(311,9,SAVE.coins,'right');
+      hint('');
+      if(!this.settings)E.titleControls(SAVE.coins);
       if (this.settings) {
         E.rect(0, 0, E.W, E.H, 'rgba(42,27,48,0.6)');
         darkPanel(70, 62, 180, 116);
@@ -1337,11 +1408,12 @@
   const DEAL_CUES = { eat: { 46: 'pop', 56: 'pop', 68: 'love' }, hug: { 40: 'gift', 62: 'love' }, ship: { 50: 'sweep', 70: 'door' }, power: { 52: 'levelup' }, show: { 38: 'pop', 50: 'love' } };
   const DEAL_END = { eat: 90, hug: 82, ship: 80, power: 78, show: 84 };
   const COUNTER_WALK = 28; // frames for the maid to walk on to a counter, or off it
-  const BIG_H = 48; // how tall she stands at the counter, where s is 2
+  const SHOP_MAID_HEIGHT=24; // Same 16x24 source and native draw as the room.
+
   SC.cafe = {
     enter(arg) {
       this.t = 0;
-      this.tab = (arg && arg.tab) || 0;
+      this.dropdown=false;this.tab = (arg && arg.tab) || 0;
       this.focus = 'tabs';
       this.row = 0;
       this.scroll = 0;
@@ -1410,6 +1482,211 @@
       if (!text) { this.shopSay = null; return; }
       this.shopSay = { text, t: 0, kind };
     },
+    changeShop(i){
+      this.tab=(i+this.tabs.length)%this.tabs.length;
+      this.row=this.scroll=0;this.msg='';this.focus='tabs';this.dropdown=false;this.peek=this.deal=null;
+      this.lastRow=-1;this.keeperSay('hello');this.maidWalk('in');A.sfx('select');
+    },
+    shopInput(d){
+      const p=E.pointer,tap=p.pressed&&p.inside;
+      if(this.dropdown){
+        if(tap){
+          if(p.x>=29&&p.x<172&&p.y>=49&&p.y<217)this.changeShop(Math.floor((p.y-49)/21));
+          else{this.dropdown=false;A.sfx('cancel')}
+        }else if(E.menuPressed('b')||E.menuPressed('start')){this.dropdown=false;A.sfx('cancel')}
+        else if(E.menuPressed('a'))this.changeShop(this.shopCursor);
+        else if(d){this.shopCursor=(this.shopCursor+(['left','up'].includes(d)?7:1))%8;A.sfx('select')}
+        return true;
+      }
+      if(tap&&p.x>=5&&p.x<196&&p.y>=23&&p.y<49){
+        if(p.x<31||p.x>=170)this.changeShop(this.tab+(p.x<31?-1:1));
+        else{this.dropdown=true;this.shopCursor=this.tab;A.sfx('select')}
+        return true;
+      }
+      if(this.focus==='tabs'){
+        if(d==='left'||d==='right'){this.changeShop(this.tab+(d==='left'?-1:1));return true}
+        if(d==='down'||d==='up'){this.shopCursor=this.tab;this.dropdown=true;A.sfx('select');return true}
+      }
+      return false;
+    },
+    shopBar(){
+      E.panel(5,23,191,25,'#76314d','#ffbb7e',{shine:'#fff8d4'});
+      for(const x of [7,171]){
+        E.panel(x,25,23,21,'#c5375e','#ffb790',{shine:'#fff2ce'});
+        E.text(x===7?'◀':'▶',x+11,30,{align:'center',color:'#fff5dc'});
+      }
+      E.panel(31,25,139,21,'#fff1d8','#e69075',{shine:'#fffdf3'});
+      E.text('0'+(this.tab+1),37,30,{color:'#b73456',small:true});
+      E.text(G.t(this.tabs[this.tab]),102,29,{color:'#682b47',align:'center',fit:92,size:13});
+      E.text(this.dropdown?'▲':'▼',154,31,{color:'#b73456',small:true});
+    },
+    shopList(){
+      E.rect(4,49,312,172,'rgba(45,15,43,.55)');
+      E.panel(28,48,145,170,'#632742','#ffc076');
+      this.tabs.forEach((label,i)=>{
+        const y=49+i*21,on=i===this.shopCursor;
+        E.rect(30,y,141,20,on?'#bc2150':i%2?'#ffeadc':'#fff8ed');
+        E.text('0'+(i+1),36,y+5,{small:true,color:on?'#ffe793':'#a04156'});
+        E.text(G.t(label),56,y+4,{fit:96,color:on?'#fff9ed':'#603052'});
+        if(i===this.tab)heartCursor(156,y+6);
+      });
+    },
+    storefront(){
+      const ctx=E.ctx,t=this.t,tab=this.tab,S=E.spr;
+      const [wall,shade,wood,trim]=[
+        ['#ffe5c5','#df9289','#934452','#cf365e'],['#ffe3ed','#eda6bb','#915274','#e24e85'],
+        ['#ffdfab','#d69669','#703947','#578873'],['#d3deec','#92a6bf','#4e435e','#605384'],
+        ['#ffefd2','#f7ac98','#994361','#d63257'],['#423063','#684677','#492340','#8b4388'],
+        ['#ffe3ed','#da98ae','#7a3752','#d64d70'],['#ffdec4','#d28c89','#7d4546','#ba3a5a']][tab];
+      const R=E.rect;
+      E.panel(5,50,191,170,wall,'#6b2944',{shine:'#ffcf8b'});
+      ctx.save();ctx.beginPath();ctx.rect(8,53,185,164);ctx.clip();
+      const ink='#512d42',gold='#ffc778',cream='#fff1ce';
+      const plaque=['CAFE','GIFTS','HOME','TOOLS','CAPS','CARDS','MAIDS','HOME'][tab];
+      function icon(src,cx,base,max=9){
+        if(!src)return;
+        const z=Math.min(1,max/Math.max(src.width,src.height)),w=Math.round(src.width*z),h=Math.round(src.height*z);
+        ctx.drawImage(src,cx-(w>>1),base-h,w,h);
+      }
+      function stock(i){
+        if(tab===0)return S.room.food[G.MENU_FOOD[i%G.MENU_FOOD.length].id];
+        if(tab===2)return S.room.furniture[G.FURNITURE_SHOP[i%G.FURNITURE_SHOP.length]];
+        if(tab===3)return S.items[G.UPGRADES[i%G.UPGRADES.length].icon];
+        return S.room.gifts[G.GIFTS[i%G.GIFTS.length].id];
+      }
+      function packet(x,y,i){
+        const c=['#bd2957','#46508a','#944185'][i%3];
+        R(x,y,9,13,ink);R(x+1,y+1,7,11,c);
+        for(const j of [1,11]){R(x+1,y+j,7,1,gold);for(let u=2;u<8;u+=2)R(x+u,y+j,1,1,cream)}
+        R(x+1,y+2,1,8,'#ffffff55');pixDisc(x+4,y+6,3,gold);pixDisc(x+4,y+6,2,ink);
+        R(x+3,y+5,1,2,'#ff7391');R(x+5,y+5,1,2,'#ff7391');R(x+4,y+6,1,2,'#ff7391');
+      }
+      function flower(x,y){
+        E.groundShadow(x,y,7,2,.22);
+        E.panel(x-4,y-7,9,8,'#bf6853',ink,{shine:gold});R(x-5,y-7,11,2,'#ee886a');
+        for(const [u,v] of [[-3,-9],[3,-10],[0,-13],[-1,-9]]){
+          pixDisc(x+u,y+v,3,'#265348');pixDisc(x+u,y+v-1,2,'#55995c');R(x+u-1,y+v-2,2,1,'#bfda76');
+        }
+        for(const [u,v] of [[-3,-12],[1,-16],[4,-10]]){
+          pixDisc(x+u,y+v,2,'#b3355b');R(x+u-1,y+v-1,3,2,'#ff7884');R(x+u,y+v,1,1,cream)
+        }
+      }
+      function cabinet(x,y,w){
+        E.groundShadow(x+(w>>1),y+16,(w>>1)+2,3,.25);
+        E.panel(x,y,w,17,wood,ink,{shine:gold});
+        for(let i=2;i<w-10;i+=12){
+          R(x+i,y+4,11,11,shade);R(x+i+1,y+5,9,9,wood);R(x+i+2,y+6,1,7,'#ffffff39');R(x+i+4,y+6,3,1,gold);
+        }
+        R(x,y+2,w,1,'#ffc593');R(x+1,y+15,w-2,1,'#36163270');
+      }
+      // Narrow staggered floorboards with contact shadows and a bordered runner.
+      for(let i=8;i<193;i+=7){R(i,53,1,64,shade);R(i+1,53,1,64,'#ffffff53')}
+      R(8,108,185,109,'#975343');
+      for(let j=0;j<16;j++)for(let i=0;i<9;i++){
+        const x=8+i*25-(j%3)*8,y=116+j*7;
+        R(x,y,24,6,['#df986d','#e7a374','#e3a070','#d99568'][(i*3+j)%4]);R(x,y,24,1,'#ffc68b');
+        R(x+3+(i*j)%10,y+3,6,1,'#80422f30');R(x+8,y+4,11,1,'#fff0a82c');
+      }
+      R(8,106,185,2,gold);R(8,110,185,4,wood);R(8,116,185,5,'#50173142');
+      for(let j=-14;j<=14;j++){
+        for(const [rx,ry,color] of [[39,14,ink],[38,13,trim],[34,11,gold],[32,10,trim]]){
+          if(Math.abs(j)>ry)continue;
+          const d=Math.round(rx*Math.sqrt(1-j*j/(ry*ry)));R(79-d,177+j,2*d+1,1,color);
+        }
+      }
+      for(let x=55;x<110;x+=8)for(let j=-2;j<=2;j++)R(x-2+Math.abs(j),177+j,5-2*Math.abs(j),1,'#ffdf9f88');
+      R(66,193,26,24,trim);for(const x of [67,90])R(x,193,1,24,gold);
+      // Window, curtains and sunset skyline.
+      E.panel(15,70,49,37,'#6c6598',wood,{shine:gold});
+      for(let i=0;i<5;i++)R(18,73+i*6,43,6,['#635d91','#9880b7','#d98f99','#ffb988','#ffd590'][i]);
+      for(let i=0;i<8;i++){
+        const h=5+(i*7)%12,x=18+5*i;R(x,103-h,5,h,'#514670');
+        for(let j=3;j<h;j+=4)R(x+1,103-j,2,1,j%3?gold:'#ac819e');
+      }
+      R(38,72,2,32,wood);R(17,84,44,2,wood);R(13,106,54,2,wood);R(13,105,54,1,cream);
+      for(const x of [13,59]){
+        R(x,70,7,35,trim);R(x+1,71,2,33,'#ffa783');R(x+5,70,1,35,'#58284260');
+        for(let j=0;j<18;j++){const w=6-Math.floor(j/3);R(x===13?20:x-w,71+j,w,1,trim)}
+        R(x-1,90,9,2,gold);R(x,90,4,1,cream);
+      }
+      // Brass framed shop sign.
+      E.panel(69,76,39,25,wood,ink,{shine:gold});
+      E.panel(71,78,35,21,'#482440',gold);
+      foilType(plaque,89,86,cream);
+      for(const y of [81,94])for(let i=0;i<7;i++)R(75+i*4,y,2,1,gold);
+      cabinet(111,99,76);
+      E.panel(111,69,76,34,wood,ink,{shine:gold});
+      for(let j=0;j<2;j++)for(let i=0;i<6;i++){
+        const x=113+i*12,y=71+j*15;
+        R(x,y,11,14,shade);R(x,y,11,3,'#40143244');R(x,y+13,12,1,gold);
+        if(tab===4)drawCapsule(x+5,y+9,4,1+(i+j)%4,t,0);
+        else if(tab===5)packet(x+1,y,i+j);
+        else icon(stock(i+6*j),x+5,y+13,11);
+        R(x+4,y+13,4,1,cream);
+      }
+      for(let i=0;i<17;i++){
+        const x=8+i*11,c=i%2?cream:trim;
+        R(x,53,11,8,c);R(x+1,61,9,2,c);R(x+3,63,5,1,c);R(x+2,53,1,7,'#ffffff65');
+      }
+      R(8,53,185,2,wood);
+      for(let i=0;i<6;i++){R(112+12*i,72,1,28,'#ffd88a');R(116+12*i,100,5,2,cream)}
+      for(const x of [30,88,165]){
+        R(x,53,1,13,wood);pixDisc(x,69,4,'#ffc46c');pixDisc(x,69,3,'#fff6c5');
+        R(x-4,65,9,2,wood);R(x-6,67,13,1,gold);
+        for(let j=0;j<13;j++){const w=4+(j>>1);R(x-w,69+j,2*w+1,1,'rgba(255,230,148,'+(.22-j*.016)+')')}
+      }
+      for(const [u,n] of [[10,7],[66,5],[189,9]])for(let j=0;j<n;j++){
+        const v=63+j*3,x=u+(j%2?1:-1);R(u,v,1,4,'#305747');R(x-1,v,3,2,'#498159');R(x-1,v,1,1,'#bcd565');
+        if(j%4===3){R(x,v+1,2,2,'#d5496a');R(x,v+1,1,1,'#ffe39a')}
+      }
+      
+      flower(16,124);flower(102,123);
+      this.drawCounter(22,103);
+      // A bank of room-scale machines. The full-size art is reserved for the spin.
+      if(tab===4){
+        for(let i=0;i<3;i++){
+          const x=120+i*23,y=121,c=['#d53858','#5577bd','#be528f'][i];
+          E.groundShadow(x+10,y+40,11,2,.28);
+          E.panel(x,y+15,21,25,c,ink,{shine:gold});
+          pixDisc(x+10,y+10,10,ink);pixDisc(x+10,y+10,9,'#e1f4fb');
+          for(const [u,v] of [[5,12],[10,14],[15,12],[10,9],[14,7],[7,7]]){
+            pixDisc(x+u,y+v,2,'#7d6b91');R(x+u-1,y+v-1,3,2,'#fff5ed');
+            R(x+u-1,y+v,3,2,['#ef6888','#71b0e9','#f0ad48','#a782cd'][(u+v+i)%4]);
+          }
+          R(x+7,y,7,2,c);R(x+4,y+5,2,4,'#ffffffcc');R(x+1,y+18,19,2,'#ffedbc');R(x+2,y+20,17,1,'#793054');
+          R(x+3,y+23,5,5,gold);R(x+5,y+24,1,3,ink);pixDisc(x+14,y+25,4,ink);pixDisc(x+14,y+25,3,'#c8d7e2');
+          R(x+11,y+24,7,1,'white');R(x+13,y+25,3,1,'#676592');
+          R(x+2,y+29,17,1,'#fff2b4');R(x+3+i*5,y+19,3,1,'#fff');R(x+5,y+31,11,7,ink);R(x+6,y+32,9,2,'#85506b');R(x+6,y+36,9,1,'#d9d8eb');
+        }
+      }else{
+        cabinet(122,143,63);E.panel(122,120,63,25,'#ffe6bb',wood,{shine:cream});
+        if(tab===5){for(let i=0;i<4;i++)packet(127+i*15,127,i)}
+        else for(let i=0;i<3;i++){
+          const v=this.listFor(tab)[this.row];
+          const item=tab===2?S.room.furniture[v]:tab===1?S.room.gifts[v?.id]:tab===0?S.room.food[v?.id]:tab===3?S.items[v?.icon]:S.room.bunny[0];
+          const cx=134+i*20;E.groundShadow(cx,141,8,1,.25);
+          icon(i===1?item:stock(this.row+i+1),cx,141,i===1?16:12);
+        }
+        R(124,122,59,2,'#fff8db');R(126,125,2,16,'#ffffff99');R(130,125,1,16,'#ffffff77');
+      }
+      // At the front, small bistro tables, stools and samples frame a clear aisle.
+      for(const x of [27,152]){
+        for(const u of [x-10,x+24]){
+          E.groundShadow(u+4,201,6,2,.21);R(u,193,2,8,wood);R(u+7,193,2,8,wood);
+          E.panel(u-1,189,11,6,trim,ink,{shine:gold});
+        }
+        E.groundShadow(x+11,205,13,3,.22);
+        for(const u of [x+2,x+19]){R(u,190,3,15,wood);R(u+1,192,1,11,'#efb870')}
+        E.panel(x-1,181,25,15,cream,wood,{shine:'#fff'});
+        for(let j=0;j<6;j++)R(x+4*j,194,3,3,j%2?trim:shade);
+        if(tab===5)packet(x+6,178,1);
+        else if(tab===4){drawCapsule(x+6,187,3,2,t,0);drawCapsule(x+14,185,3,4,t,0)}
+        else icon(stock(x%4),x+11,191,11);
+      }
+      flower(115,205);flower(185,177);
+
+      ctx.restore();
+    },
     listFor(tab) {
       if (tab === 0) return G.MENU_FOOD;
       if (tab === 1) return G.GIFTS;
@@ -1444,18 +1721,9 @@
       if (this.gacha) return this.updateGacha();
       if (this.pack) return this.updatePack();
       const d = E.menuDir();
-      const n = this.tabs.length;
+      if(this.shopInput(d))return;
       if (this.focus === 'tabs') {
-        // stepping along the counters: she walks to the next one, and it greets her as she arrives
-        if (d === 'up' || d === 'down') {
-          this.tab = (this.tab + n + (d === 'up' ? -1 : 1)) % n;
-          A.sfx('select');
-          this.msg = '';
-          this.deal = null;
-          this.keeperSay('hello');
-          this.maidWalk('in');
-        }
-        if (E.menuPressed('a') || d === 'right') {
+        if (E.menuPressed('a')) {
           if (this.tab === 7) { A.sfx('door'); this.maidWalk('out', () => E.go(SC.room)); return; }
           if (this.tab === 6) { A.sfx('confirm'); this.maidWalk('out', () => E.go(SC.select, { mode: 'switch', back: 'cafe' })); return; }
           A.sfx('confirm');
@@ -1506,7 +1774,7 @@
         if (SAVE.coins < g.price) { A.sfx('denied'); this.msg = G.t('金幣不夠……還差 {n}G', { n: g.price - SAVE.coins }); }
         else { SAVE.coins -= g.price; SAVE.gifts[g.id] = (SAVE.gifts[g.id] || 0) + 1; persist(); A.sfx('buy'); this.msg = G.t('買了{name}！回房間送給女僕吧。', { name: g.name }); this.handOver(E.spr.room.gifts[g.id], 'hug', g.fav === SAVE.maid || g.fav === 'all'); }
       } else if (this.tab === 2) {
-        const id = G.FURNITURE_SHOP[this.row];
+        const id = list[this.row];
         const F = G.FURNITURE[id];
         const room = getRoom();
         if (F.unique && room.owned[id]) { A.sfx('denied'); this.msg = G.t('房間裡已經有{name}了。', { name: F.name }); again = true; }
@@ -1533,7 +1801,7 @@
     spin() {
       if (SAVE.coins < G.GACHA_PRICE) { A.sfx('denied'); this.msg = G.t('需要 {n}G 才能轉扭蛋。', { n: G.GACHA_PRICE }); this.keeperSay('poor'); return; }
       this.keeperSay('buy');
-      SAVE.coins -= G.GACHA_PRICE;
+      this.msg=''; SAVE.coins -= G.GACHA_PRICE;
       const prize = rollCapsule();
       persist();
       this.gacha = { t: 0, prize, rare: prize.rare };
@@ -1558,7 +1826,7 @@
       const price = n === 1 ? G.CARD_PRICE : G.CARD_PRICE5;
       if (SAVE.coins < price) { A.sfx('denied'); this.msg = G.t('需要 {n}G 才能抽卡片。', { n: price }); this.keeperSay('poor'); return; }
       this.keeperSay('buy');
-      SAVE.coins -= price;
+      this.msg=''; SAVE.coins -= price;
       const cards = [];
       for (let i = 0; i < n; i++) cards.push(pickCard(1));
       if (n === 5 && !cards.some((c) => c.rare >= 3)) cards[E.randi(0, 4)] = pickCard(3);
@@ -1601,46 +1869,10 @@
       bg(t);
       header(G.t('女僕咖啡廳「蕾絲炸彈」'));
       coinLabel(312, 5, SAVE.coins, 'right');
-      // tabs
-      darkPanel(6, 24, 84, 124);
-      this.tabs.forEach((s, i) => {
-        const y = 28 + i * 15;
-        const on = i === this.tab;
-        if (on) E.rect(9, y - 2, 78, 14, this.focus === 'tabs' ? C.red : C.panel2);
-        E.text(G.t(s), 22, y, { color: on ? C.white : C.gray, fit: 64 });
-        if (on && this.focus === 'tabs') heartCursor(10, y + 3);
-      });
-      this.drawCounter(6, 150);
-      // content
-      paper(96, 24, 218, 196);
-      if (this.tab === 0) this.drawFood();
-      else if (this.tab === 1) this.drawGifts();
-      else if (this.tab === 2) this.drawFurniture();
-      else if (this.tab === 3) this.drawUpgrades();
-      else if (this.tab === 4) this.drawGachaPanel();
-      else if (this.tab === 5) this.drawCardPanel();
-      else if (this.tab === 6) {
-        E.text(G.t('女僕換班'), 205, 40, { color: C.red, align: 'center', size: 14 });
-        const H = G.HIDDEN_MAID;
-        const rumour = H && !SAVE.hired[H.maid] && (SAVE.cleared['5-2'] || H.stages.some((id) => SAVE.cleared[id]));
-        wrapLines([G.t('每打倒一個 BOSS，就有新的女僕加入。在這裡可以讓她們換班。'), '',
-          rumour ? G.t('傳聞：把寶石關卡打掃到 100%，會遇見一位黑髮女僕。') : G.t('按 Z 前往更衣室')], 112, 66, C.ink, 16, 190);
-        const plan = unlockPlan();
-        const list = roster();
-        const left = 124 + (4 - list.length) * 22;
-        list.forEach((k, i) => {
-          drawMaidFigure(k, left + i * 44, 150, 2, 0);
-          if (!SAVE.hired[k] && plan[k]) E.text(plan[k], left + 16 + i * 44, 140, { color: C.red, align: 'center' });
-        });
-      } else {
-        E.text(G.t('回到自己的房間'), 205, 110, { color: C.ink, align: 'center' });
-      }
-      if (this.msg) {
-        E.rect(98, 198, 214, 20, C.plum);
-        marquee(this.msg, 102, 202, 206, C.mint);
-      }
+      this.shopBar();this.storefront();this.shopInfo();
       const hints = { tabs: G.t('↑↓ 選擇　Z 決定　X 回房間'), gacha: G.t('Z 轉扭蛋　X 返回'), grid: G.t('方向鍵 選擇　Z 購買　X 返回'), list: G.t('↑↓ 選擇　Z 購買　X 返回'), cards: G.t('↑↓ 選擇　Z 決定　X 返回') };
-      hint(this.focus === 'tabs' ? hints.tabs : this.tab === 4 ? hints.gacha : this.tab === 5 ? hints.cards : this.tab === 1 ? hints.grid : hints.list);
+      if(this.dropdown)this.shopList();
+      hint(this.dropdown?({zh:'↑↓ 換店　Z 決定　X 返回',ja:'↑↓ 選択　Z 決定　X 戻る',en:'↑↓ Shop   Z OK   X Back'})[LANG]:this.focus==='tabs'?({zh:'← → 換店　↓ 店舖清單　Z 進入　X 回房間',ja:'← → 移動　↓ お店一覧　Z 決定　X 戻る',en:'← → Shop   ↓ List   Z Enter   X Back'})[LANG]: this.tab === 4 ? hints.gacha : this.tab === 5 ? hints.cards : hints.list);
       if (this.gacha) this.drawGachaReveal();
       if (this.pack) this.drawPack();
     },
@@ -1651,44 +1883,53 @@
       const k = SAVE.maid || 'berry';
       const sh = this.shop();
       const b = SHOP_BUILD[this.tab] || SHOP_BUILD[6];
-      E.panel(x, y, 84, 70, '#ffd6e4', C.pink, { shine: C.white });
+      
       // the room behind the counter, clipped to the wall so a tall piece is cut off by the counter's frame
       const say = this.shopSay;
       const hop = say && say.t < 26 ? -Math.round(3 * Math.abs(Math.sin((say.t / 13) * Math.PI))) : 0;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x + 3, y + 3, 78, 33);
+      ctx.rect(x, y-10, 108, 45);
       ctx.clip();
-      this.drawShopRoom(x, y, b);
+      
       const keeper = sh && E.spr.monsters[sh.keeper];
       if (keeper) {
         // he ducks below the counter to fetch what you asked for, and pops back up with it
         const d0 = this.deal;
         const dip = d0 && d0.t < 13 ? Math.round(7 * Math.sin((d0.t / 13) * Math.PI)) : 0;
         const img = keeper.frames[(say ? say.t >> 3 : this.t >> 5) % 2];
-        ctx.drawImage(img, x + 6, y + 36 - img.height + hop + dip);
+        ctx.drawImage(img,x+16,y+35-img.height+hop+dip);
       }
-      this.drawShopBusy(x, y);
+      
       ctx.restore();
-      // the counter itself, built of whatever this shop is built of: a lit top, a shadow under the lip, and the
-      // front going darker towards the floor
-      E.rect(x + 3, y + 34, 78, 5, b.lip);
-      E.rect(x + 3, y + 34, 78, 1, b.top);
-      E.rect(x + 3, y + 36, 78, 3, b.top);
-      E.rect(x + 3, y + 39, 78, 28, b.front);
-      E.rect(x + 3, y + 39, 78, 2, b.dark);
-      E.rect(x + 3, y + 62, 78, 5, b.dark);
-      if (b.grain === 'rivet') {
-        E.rect(x + 3, y + 52, 78, 1, b.dark);
-        for (let i = 0; i < 78; i += 12) { E.rect(x + 8 + i, y + 44, 2, 2, b.dark); E.rect(x + 8 + i, y + 60, 2, 2, b.dark); }
-      } else if (b.grain === 'dot') {
-        for (let j = 0; j < 3; j++) for (let i = 0; i < 78; i += 10) E.rect(x + 6 + i + (j % 2) * 5, y + 45 + j * 8, 2, 2, b.dark);
-      } else {
-        for (let i = 0; i < 78; i += 6) E.rect(x + 4 + i, y + 43, 3, 22, b.dark);
+      const R=E.rect,top=y+34;
+      E.groundShadow(x+42,top+21,45,4,.24);
+      E.panel(x,top,85,21,b.front,'#52243a',{shine:b.top});
+      for(let i=0;i<6;i++){
+        const u=x+2+i*14;
+        R(u,top+7,12,12,b.dark);R(u+1,top+8,10,10,b.lip);
+        R(u+2,top+9,8,8,b.front);R(u+4,top+10,4,1,'#ffdc8d');
       }
-      E.rect(x + 3, y + 41, 78, 1, b.lip);
+      R(x-1,top,87,5,'#613149');R(x,top+1,85,3,b.top);
+      R(x+1,top+1,83,1,'#fff7dc');
+      for(let i=0;i<14;i++){
+        const u=x+1+6*i;R(u,top+4,6,2,'#ffe2b9');R(u+1,top+6,4,1,'#fff7e3');R(u+2,top+5,2,1,'#bd705d');
+      }
+      E.panel(x+11,top+8,27,11,'#782744','#f3b870',{shine:'#fff5b8'});
+      foilType('CAFE',x+25,top+11,'#ffedce');
+      E.panel(x+68,top-7,14,9,'#df8979','#633345',{shine:'#ffdbbd'});
+      E.panel(x+70,top-12,11,6,'#3a4358','#64354b',{shine:'#ffca87'});
+      for(let i=0;i<3;i++){R(x+72+i*3,top-10,1,2,'#86e1c6');R(x+70+i*4,top-4,3,1,'#fff6c1');R(x+70+i*4,top-2,3,1,'#934857')}
+      if(this.tab===4){drawCapsule(x+54,top-3,3,2,this.t,0);drawCapsule(x+61,top-3,3,4,this.t,0)}
+      else if(this.tab===5)drawCardBack(x+53,top-10,8,11,this.t);
+      else {
+        const prop=this.tab===0?E.spr.shop.coffee:this.tab===3?E.spr.items[G.UPGRADES[1].icon]:this.tab===2?E.spr.shop.hammer:E.spr.room.gifts[G.GIFTS[1].id];
+        if(prop)ctx.drawImage(prop,x+51,top-10,12,11);
+      }
+      R(x+4,top-1,7,2,'#633046');pixDisc(x+7,top-2,2,'#b97b42',-2,0);R(x+6,top-4,2,2,'#ffd16b');R(x+6,top-5,2,1,'#ffe1a5');
+
       // the maid, in front of it: walking on, waiting the way this shop makes her wait, or walking off again
-      const s = 2, spot = x + 52, gone = x + 94;
+      const spot=x+49,gone=x+106;
       const walk = this.mw;
       const deal = this.deal;
       const show = deal && deal.t > DEAL_HOLD ? deal.kind : null;
@@ -1729,44 +1970,30 @@
       }
       // every deal ends with a small bow
       if (deal) { const end = DEAL_END[deal.kind] || 70; if (deal.t > end - 18 && deal.t < end - 8) lift = 2; }
-      const my = Math.round(y + 68 - BIG_H) + lift;
+      const my=y+75-SHOP_MAID_HEIGHT+lift;
       // standing still she breathes, the way she does in her room, and she wears whatever she has on
-      const MS = (E.spr.outfits[k] && E.spr.outfits[k][G.outfitOf(k)]) || E.spr.maids[k];
+      const MS=E.spr.maids[k];
       const breath = (this.t + 23) % 96 >= 78;
       const body = step >= 0 ? MS[face][step]
         : face !== 'down' ? (breath ? MS.breath[face] : MS[face][0])
           : (breath ? MS.facesBreath : MS.faces)[expr] || (breath ? MS.breath.down : MS.down[0]);
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x + 2, y + 2, 80, 66);
+      ctx.rect(x,y-12,108,103);
       ctx.clip();
-      E.groundShadow(mx + 7, y + 66, 18, 4, 0.25);
-      ctx.drawImage(body, mx, my, 16 * s, 24 * s);
-      // at this size her face is worth drawing twice over: the 16x8 version goes in, and what is hers — glasses, a
-      // lock of hair over her cheek — goes back on top of it
-      const big = false;
-      if (big) {
-        const fy = my + 22 + (breath ? 2 : 0);
-        ctx.drawImage(big[expr] || big.normal, mx + 8, fy);
-        if (MS.faceMask) ctx.drawImage(MS.faceMask, 0, 0, 8, 4, mx + 8, fy, 16, 8);
-        // sulking, she gets the little rain lines over her head, the way the reference draws it
-        if (expr === 'gloom' && E.spr.fx.gloom) ctx.drawImage(E.spr.fx.gloom, mx - 2, my - 3 + ((this.t >> 3) % 2)); // left of her head, clear of the emote
-      } else if (expr === 'blush' && face === 'down' && step < 0) {
-        const by2 = my + 36 + (breath ? 2 : 0);
-        E.rect(mx + 6, by2, 4, 2, '#ff6f91');
-        E.rect(mx + 22, by2, 4, 2, '#ff6f91');
-      }
+      E.groundShadow(mx+8,my+22-lift,8,2,.28);
+      ctx.drawImage(body,mx,my);
       // what she came with, on the counter top
-      ctx.drawImage((E.spr.bombs[k] || E.spr.bomb)[(this.t >> 4) % 3], x + 34, y + 20);
+      if(this.focus!=='list')ctx.drawImage((E.spr.bombs[k] || E.spr.bomb)[(this.t >> 4) % 3],x+36,y+25,10,10);
       // and what he is holding up for you: whatever the cursor is on
       if (this.focus === 'list' && !walk) {
         const held = this.rowIcon();
-        if (held) ctx.drawImage(held, x + 12, y + 38 - held.height - ((this.t >> 3) % 2));
+        if(held)ctx.drawImage(held,x+37,y+25-((this.t>>3)%2),10,10);
       }
       // what she is thinking of at this counter
       if (!walk && emote) {
         const em = E.spr.room.emotes[emote];
-        if (em) ctx.drawImage(em, mx + 14, my - 6 - (this.t % 8 < 4 ? 1 : 0));
+        if (em) ctx.drawImage(em, mx + 4, my - 3 - (this.t % 8 < 4 ? 1 : 0));
       }
       if (deal) this.drawDeal(deal, mx, my, x, y);
       ctx.restore();
@@ -1775,15 +2002,15 @@
         if (++say.t > 150) this.shopSay = null;
         else {
           const txt = say.text;
-          const o = { size: 10, fit: 72 };
-          const w = Math.min(80, E.textWidth(txt, o) + 8);
-          const bx = x + 2, by = y - 4;
-          E.panel(bx, by, w, 16, C.white, C.plum, {});
-          E.rect(bx + 6, by + 15, 5, 2, C.plum);
-          E.rect(bx + 6, by + 15, 4, 1, C.white);
-          E.rect(bx + 6, by + 17, 3, 2, C.plum);
-          E.rect(bx + 6, by + 17, 2, 1, C.white);
-          E.text(txt, bx + 4, by + 3, { color: C.plum, size: 10, fit: w - 8 });
+          const o = { size: 10, fit: 81 };
+          const w=Math.max(32,Math.min(100,E.textWidth(txt,{size:11,fit:92})+8));
+          const bx=x-4,by=y-6;
+          E.panel(bx,by,w,16,'#fff9e9','#863855',{shine:'#ffcc93'});
+          E.rect(bx + 22, by + 15, 5, 2, C.plum);
+          E.rect(bx + 22, by + 15, 4, 1, C.white);
+          E.rect(bx + 22, by + 17, 3, 2, C.plum);
+          E.rect(bx + 22, by + 17, 2, 1, C.white);
+          E.text(txt,bx+4,by+2,{color:C.plum,size:11,fit:w-8});
         }
       }
     },
@@ -1791,18 +2018,18 @@
     // eats it where she stands, hugs it, watches it carted off to her room, or takes the upgrade into her kit
     drawDeal(d, mx, my, x, y) {
       const ctx = E.ctx;
-      const kx = x + 16;
+      const kx = x + 23;
       if (d.t <= 16 && d.kind !== 'show') {
         const p = d.t / 16;
-        ctx.drawImage(E.spr.ui.coin, Math.round(mx + 12 - (mx + 12 - kx) * p), Math.round(y + 40 - 10 * p - 12 * Math.sin(p * Math.PI)));
+        ctx.drawImage(E.spr.ui.coin, Math.round(mx + 5 - (mx + 5 - kx) * p), Math.round(my + 14 - (my + 14 - y - 30) * p - 12 * Math.sin(p * Math.PI)));
       }
       const img = Array.isArray(d.img) ? d.img[0] : d.img; // some icons are animated sets
       if (!img || d.t <= 12) return;
-      const rest = d.kind === 'show' ? { x: mx + 8, y: my - 13 }    // held up for you to see
-        : d.kind === 'eat' ? { x: mx - 5, y: my + 10 }                // up beside her face
-        : d.kind === 'hug' ? { x: mx + 8, y: my + 25 }                // held to her
+      const rest = d.kind === 'show' ? { x: mx, y: my - 12 }    // held up for you to see
+        : d.kind === 'eat' ? { x: mx - 10, y: my + 5 }                // up beside her face
+        : d.kind === 'hug' ? { x: mx - 4, y: my + 11 }                // held to her
           : d.kind === 'ship' ? { x: x + 34, y: y + 20 }              // on the counter, waiting to be carted off
-            : { x: mx + 8, y: my - 10 };                              // over her head, about to go in
+            : { x: mx, y: my - 10 };                              // over her head, about to go in
       const p = Math.min(1, (d.t - 12) / 22);
       let gx = kx + (rest.x - kx) * p;
       let gy = y + 24 + (rest.y - (y + 24)) * p - 12 * Math.sin(p * Math.PI);
@@ -1815,26 +2042,26 @@
           for (let i = 0; i < 4; i++) {
             const a = (i * Math.PI) / 2 + s / 14;
             const r = 8 + Math.min(12, s * 0.5);
-            ctx.drawImage(E.spr.fx.star[(s >> 3) % 2], Math.round(mx + 13 + Math.cos(a) * r), Math.round(my - 6 + Math.sin(a) * r * 0.6));
+            ctx.drawImage(E.spr.fx.star[(s >> 3) % 2], Math.round(mx + 5 + Math.cos(a) * r), Math.round(my - 6 + Math.sin(a) * r * 0.6));
           }
           if (s > 30) alpha = Math.max(0, 1 - (s - 30) / 20);
         } else if (d.kind === 'eat') {
           // she eats it where she stands: three bites out of the top, crumbs, and then she is very pleased
           cut = s > 30 ? img.height : s > 20 ? Math.round(img.height * 0.62) : s > 10 ? Math.round(img.height * 0.3) : 0;
           for (const at of [10, 20, 30]) if (s >= at && s < at + 8) ctx.drawImage(E.spr.fx.smoke[Math.min(3, (s - at) >> 1)], Math.round(gx + 2), Math.round(gy + 2));
-          if (s > 30) { const q = Math.min(1, (s - 30) / 24); ctx.drawImage(E.spr.fx.heart, Math.round(mx + 26), Math.round(my + 2 - 12 * q)); }
+          if (s > 30) { const q = Math.min(1, (s - 30) / 24); ctx.drawImage(E.spr.fx.heart, Math.round(mx + 15), Math.round(my + 2 - 12 * q)); }
         } else if (d.kind === 'hug') {
           gy -= Math.round(1 + Math.sin(d.t / 6));
           const q = (s % 30) / 30;
           ctx.drawImage(E.spr.fx.heart, Math.round(mx - 4), Math.round(my + 18 - 18 * q));
-          ctx.drawImage(E.spr.fx.heart, Math.round(mx + 28), Math.round(my + 14 - 18 * ((q + 0.5) % 1)));
+          ctx.drawImage(E.spr.fx.heart, Math.round(mx + 15), Math.round(my + 14 - 18 * ((q + 0.5) % 1)));
           // one she loves is worth a bigger one
           const big = d.big && E.spr.fx.bigHeart.love;
           if (big && s > 6) {
             const r2 = Math.min(1, (s - 6) / 10);
             const w2 = Math.round(big.width * r2), h2 = Math.round(big.height * r2);
             ctx.globalAlpha = s > 34 ? Math.max(0, 1 - (s - 34) / 16) : 1;
-            ctx.drawImage(big, Math.round(mx + 16 - w2 / 2), Math.round(my - 4 - h2 / 2 - s * 0.15), w2, h2);
+            ctx.drawImage(big, Math.round(mx + 8 - w2 / 2), Math.round(my - 4 - h2 / 2 - s * 0.15), w2, h2);
             ctx.globalAlpha = 1;
           }
         } else if (d.kind === 'ship') {
@@ -1849,255 +2076,102 @@
           const r = 17 - 10 * q;
           for (let i = 0; i < 4; i++) {
             const a = this.t / 8 + (i * Math.PI) / 2;
-            ctx.drawImage(E.spr.fx.sparkle[(d.t >> 2) % 3], Math.round(mx + 13 + Math.cos(a) * r), Math.round(my + 22 + Math.sin(a) * r * 0.55));
+            ctx.drawImage(E.spr.fx.sparkle[(d.t >> 2) % 3], Math.round(mx + 5 + Math.cos(a) * r), Math.round(my + 13 + Math.sin(a) * r * 0.55));
           }
-          if (s > 28) ctx.drawImage(E.spr.fx.glint[(s >> 2) % 2], Math.round(mx + 12), Math.round(my + 16));
+          if (s > 28) ctx.drawImage(E.spr.fx.glint[(s >> 2) % 2], Math.round(mx + 5), Math.round(my + 9));
         }
       }
       if (cut >= img.height) return;
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.drawImage(img, 0, cut, img.width, img.height - cut, Math.round(gx), Math.round(gy) - (img.height - 16) + cut, img.width, img.height - cut);
+      const z=Math.min(1,(d.kind==='ship'?14:10)/Math.max(img.width,img.height));
+      const iw=Math.round(img.width*z),ih=Math.max(1,Math.round((img.height-cut)*z));
+      ctx.drawImage(img,0,cut,img.width,img.height-cut,Math.round(gx)+((16-iw)>>1),Math.round(gy)+10-ih,iw,ih);
       ctx.globalAlpha = 1;
     },
     // what the keeper is doing with himself while you browse: each trade has its own small business
-    drawShopBusy(x, y) {
-      const ctx = E.ctx;
-      const S = E.spr;
-      const t = this.t;
-      if (this.tab === 0) {
-        // steam off the machine
-        for (let i = 0; i < 2; i++) {
-          const q = ((t + i * 45) % 90) / 90;
-          ctx.globalAlpha = 0.6 * (1 - q);
-          ctx.drawImage(S.fx.smoke[Math.min(3, (q * 4) | 0)], Math.round(x + 27 + Math.sin(q * 5 + i) * 2), Math.round(y + 6 - q * 9));
+    shopInfo(){
+      const tab=this.tab,t=this.t;
+      paper(200,23,115,197);
+      const title=(label)=>E.text(label,257,30,{align:'center',color:C.red,size:12,fit:105});
+      if(tab<4){
+        title(({zh:['下次委託限定','回房間送禮','送到房間','永久效果'],ja:['次の依頼のみ','お部屋で贈る','お部屋に配送','ずっと有効'],en:['Next job only','Gift at home','Home delivery','Permanent']})[LANG][tab]);
+        const list=this.listFor(tab);
+        for(let j=0;j<4;j++){
+          let i=j+this.scroll,v=list[i];if(!v)break;
+          const f=tab===2?G.FURNITURE[v]:v,y=48+j*40,on=this.focus==='list'&&i===this.row;
+          E.panel(204,y,107,39,on?'#fffdf7':'#ffe4d6',on?'#ce2754':'#e0a399');
+          if(E.textWidth(f.name,{size:11,fit:96})>96)marquee(f.name,209,y+2,96,on?C.red:C.plum,true);else E.text(f.name,209,y+3,{size:11,fit:96,color:on?C.red:C.plum});
+          if(E.textWidth(f.desc,{size:10,fit:96})>96)marquee(f.desc,209,y+14,96,C.ink,true);else E.text(f.desc,209,y+15,{size:10,fit:96,color:C.ink});
+          if(on)heartCursor(198,y+13);
+          const lv=SAVE.upgrades[f.id]||0;
+          const state=tab===0&&SAVE.buffs[f.id]?G.t('已點'):tab===2&&f.unique&&getRoom().owned[v]?G.t('已擁有'):tab===3&&lv>=f.prices.length?'MAX':'';
+          if(state)E.text(state,306,y+27,{color:C.red,align:'right',size:10});
+          else coinLabel(306,y+27,tab===3?f.prices[lv]:f.price,'right');
+          if(tab===3)for(let u=0;u<f.prices.length;u++)E.rect(210+u*8,y+29,6,5,u<lv?C.red:'#ce9aa3');
+          if(tab===1){
+            E.text(G.t('持有 {n}',{n:SAVE.gifts[f.id]||0}),209,y+27,{size:9,fit:29,color:'#793753'});
+            let u=0;
+            for(const k of G.MAID_ORDER)if(SAVE.hired[k]){
+              const mood=SAVE.tastes[k]?.[f.id]||(f.fav===k?'love':null);
+              if(!mood||mood==='normal')continue;
+              const x=239+8*u++;E.rect(x,y+27,8,9,G.MAID_DATA[k].color);E.ctx.drawImage(E.spr.ui.taste[mood],x,y+29);
+            }
+          }
         }
-        ctx.globalAlpha = 1;
-      } else if (this.tab === 1) {
-        // he is wrapping: the lid comes off the box and settles back on
-        const c = t % 150;
-        const box = S.fx.giftbox;
-        const by = y + 22 - box.closed.height;
-        if (c < 40) ctx.drawImage(box.open, x + 24, by);
-        else if (c < 58) {
-          ctx.drawImage(box.closed, x + 24, by - (c < 48 ? 2 : 0));
-          if (c < 52) ctx.drawImage(S.fx.sparkle[(c >> 1) % 3], x + 36, by + 1);
-        }
-      } else if (this.tab === 2) {
-        // he taps a joint home
-        const c = t % 110;
-        if (c < 46) {
-          const down = c % 22 >= 11;
-          ctx.drawImage(S.shop.hammer, x + 42, y + (down ? 5 : 0));
-          if (down && c % 22 < 16) ctx.drawImage(S.fx.star[(c >> 1) % 2], x + 47, y + 20);
-        }
-      } else if (this.tab === 3) {
-        // the dial catches the light
-        const c = t % 130;
-        if (c < 18) ctx.drawImage(S.fx.glint[(c >> 3) % 2], x + 28, y + 9);
-      } else if (this.tab === 4) {
-        // a capsule drops into the chute
-        const c = t % 120;
-        if (c < 24) ctx.drawImage(S.ui.coin, x + 31, y + 18 + Math.round(c * 0.3));
-      } else if (this.tab === 5) {
-        // he turns a card over and over
-        const c = t % 130;
-        if (c < 44) {
-          const w = Math.max(1, Math.round(Math.abs(Math.cos((c / 44) * Math.PI * 2)) * 11));
-          drawCardBack(Math.round(x + 57 - w / 2), y + 6, w, 14, t);
-        }
-      }
-    },
-    // the room behind each counter: 78x31 of its own shop
-    drawShopRoom(x, y, b) {
-      const ctx = E.ctx;
-      const S = E.spr;
-      const tab = this.tab;
-      const plank = (by) => { E.rect(x + 22, by, 42, 2, b.lip); E.rect(x + 22, by + 2, 42, 1, b.dark); };
-      const on = (imgs, by) => imgs.forEach((im, i) => { if (im) ctx.drawImage(im, x + 24 + i * 20, by - im.height); });
-      E.rect(x + 3, y + 3, 78, 33, b.wall);
-      E.rect(x + 3, y + 32, 78, 4, b.dark);
-      E.rect(x + 3, y + 32, 78, 1, b.lip);
-      if (tab === 0) {
-        // a little restaurant: panelled walls over a pink wainscot, the day's cakes out, the machine on the end
-        for (let i = 0; i < 78; i += 9) E.rect(x + 3 + i, y + 3, 1, 21, '#ffe4cd');
-        E.rect(x + 3, y + 24, 78, 12, '#f6d3dd');
-        E.rect(x + 3, y + 23, 78, 1, b.lip);
-        plank(y + 22);
-        ctx.drawImage(S.shop.coffee, x + 24, y + 8);
-        on([null, S.room.food.cake], y + 22);
-      } else if (tab === 1) {
-        // the gift counter: striped paper and a string of bunting
-        for (let i = 0; i < 78; i += 9) E.rect(x + 3 + i, y + 3, 4, 33, '#ece0ff');
-        for (let i = 0; i < 78; i += 11) {
-          const col = (i / 11) % 2 ? '#ff8aa8' : '#ffce70';
-          for (let j = 0; j < 4; j++) E.rect(x + 4 + i + j, y + 4 + j, 9 - j * 2, 1, col);
-        }
-        E.rect(x + 3, y + 3, 78, 1, '#c98a5a');
-        plank(y + 22);
-        if (S.fx.giftbox.closed) ctx.drawImage(S.fx.giftbox.closed, x + 24, y + 22 - S.fx.giftbox.closed.height);
-        on([null, S.room.gifts.bouquet], y + 22);
-      } else if (tab === 2) {
-        // the carpenter's shed: sawn planks, and his pieces standing on the floor
-        for (let j = 0; j < 34; j += 8) E.rect(x + 3, y + 3 + j, 78, 1, '#c09660');
-        for (let j = 0; j < 34; j += 8) for (let i = (j % 16 ? 4 : 14); i < 78; i += 22) E.rect(x + 3 + i, y + 4 + j, 1, 7, '#c09660');
-        on([S.room.furniture.lamp, S.room.furniture.plant], y + 35);
-      } else if (tab === 3) {
-        // the jeweller's bench: a steel wall with a riveted rail and his gauge
-        E.rect(x + 3, y + 3, 78, 5, '#dbe4f2');
-        E.rect(x + 3, y + 8, 78, 1, '#aebdd2');
-        for (let i = 0; i < 78; i += 12) E.rect(x + 8 + i, y + 5, 2, 2, '#aebdd2');
-        plank(y + 22);
-        ctx.drawImage(S.shop.gauge, x + 24, y + 8);
-        on([null, S.items.fire], y + 22);
-      } else if (tab === 4) {
-        // the capsule stand: an awning, confetti and her own machine
-        for (let i = 0; i < 78; i += 12) E.rect(x + 3 + i, y + 3, 6, 5, '#c33b59');
-        E.rect(x + 3, y + 8, 78, 1, '#c9920e');
-        for (const [dx, dy, col] of [[10, 14, '#ffce70'], [30, 12, '#7fe08a'], [50, 16, '#ff8aa8'], [68, 26, '#8ac8ff'], [20, 26, '#ff8aa8']]) E.rect(x + dx, y + dy, 2, 2, col);
-        plank(y + 22);
-        ctx.drawImage(S.shop.gachamini, x + 24, y + 8);
-        for (let i = 0; i < 2; i++) drawCapsule(x + 47 + i * 12, y + 16, 5, i + 1, this.t + i * 9, 0);
-      } else if (tab === 5) {
-        // the card counter: a dark scalloped curtain and a night sky
-        for (let i = 0; i < 78; i += 10) { E.rect(x + 3 + i, y + 3, 10, 4, '#5a3d7a'); E.rect(x + 6 + i, y + 7, 4, 2, '#5a3d7a'); }
-        for (const [dx, dy] of [[14, 14], [36, 11], [60, 16], [72, 12]]) ctx.drawImage(S.fx.star[(this.t >> 4) % 2], x + dx, y + dy);
-        plank(y + 22);
-        for (let i = 0; i < 2; i++) drawCardBack(x + 24 + i * 14, y + 8, 11, 14, this.t + i * 12);
-      } else {
-        // the rest of the café
-        plank(y + 22);
-        on([S.room.gifts.daifuku, S.room.gifts.novel], y + 22);
-      }
-    },
-    drawGifts() {
-      E.text(G.t('禮物專櫃'), 106, 30, { color: C.red, size: 14 });
-      E.text(G.t('回房間送給女僕'), 306, 32, { color: C.dim, align: 'right' });
-      const list = G.GIFTS;
-      // what you have found out about the hired maids' tastes: a heart for a favourite, a drop for a miss
-      const hired = G.MAID_ORDER.filter((k) => SAVE.hired[k]);
-      for (let i = this.scroll; i < Math.min(list.length, this.scroll + 4); i++) {
-        const g = list[i];
-        const y = 50 + (i - this.scroll) * 37;
-        const on = this.focus === 'list' && i === this.row;
-        E.panel(104, y, 202, 34, on ? '#fff' : C.paper2, on ? C.red : C.pink);
-        E.ctx.drawImage(E.spr.room.gifts[g.id], 113, y + 9);
-        E.text(g.name, 136, y + 3, { color: C.plum, fit: 80 });
-        E.text(g.desc, 136, y + 18, { color: C.ink, fit: 112 });
-        coinLabel(256, y + 3, g.price);
-        E.text(G.t('持有 {n}', { n: SAVE.gifts[g.id] || 0 }), 300, y + 19, { color: C.dim, align: 'right' });
-        const marks = hired.map((k) => [k, (SAVE.tastes[k] || {})[g.id] || (g.fav === k ? 'love' : null)]).filter(([, t]) => t && t !== 'normal');
-        marks.forEach(([k, taste], j) => {
-          const hx = 252 - (marks.length - j) * 9;
-          E.rect(hx, y + 3, 9, 9, G.MAID_DATA[k].color);
-          E.ctx.drawImage(E.spr.ui.taste[taste], hx + 1, y + 5);
+        if(list.length>4)E.text((this.row+1)+' / '+list.length,257,209,{small:true,align:'center',color:C.plum});
+      }else if(tab===4)this.drawGachaPanel();
+      else if(tab===5)this.drawCardPanel();
+      else if(tab===6){
+        title(G.t('女僕換班'));const plan=unlockPlan();
+        roster().forEach((k,i)=>{
+          const x=211+i%2*50,y=50+Math.floor(i/2)*59;
+          drawMaidFigure(k,x,y,2,0);
+          E.text(SAVE.hired[k]?maidName(k):plan[k]||'???',x+16,y+47,{color:C.red,fit:48,align:'center',size:10});
         });
-        if (on) heartCursor(96, y + 12);
-      }
-      if (this.scroll > 0) E.text('▲', 300, 42, { color: C.red, align: 'right' });
-      if (this.scroll + 4 < list.length) E.text('▼', 300, 199, { color: C.red, align: 'right' });
+        const H=G.HIDDEN_MAID,rumour=H&&!SAVE.hired[H.maid]&&(SAVE.cleared['5-2']||H.stages.some(id=>SAVE.cleared[id]));
+        this.note(G.t(rumour?'傳聞：把寶石關卡打掃到 100%，會遇見一位黑髮女僕。':'按 Z 前往更衣室'),172,41);
+      }else{title(G.t('回到自己的房間'));E.ctx.drawImage(E.spr.room.bunny[0],240,95,32,32);E.text('Z',257,150,{align:'center',color:C.red})}
+      if(this.msg){E.panel(9,198,183,18,C.plum,'#efab87');marquee(this.msg,14,201,173,C.mint,true)}
     },
-    drawFurniture() {
-      E.text(G.t('家具店'), 106, 30, { color: C.red, size: 14 });
-      E.text(G.t('買了會自動搬進房間'), 306, 32, { color: C.dim, align: 'right' });
-      const room = getRoom();
-      const list = G.FURNITURE_SHOP;
-      for (let i = this.scroll; i < Math.min(list.length, this.scroll + 4); i++) {
-        const id = list[i];
-        const F = G.FURNITURE[id];
-        const y = 50 + (i - this.scroll) * 37;
-        const on = this.focus === 'list' && i === this.row;
-        E.panel(104, y, 202, 34, on ? '#fff' : C.paper2, on ? C.red : C.pink);
-        const img = E.spr.room.furniture[id];
-        const s = img.height > 30 || img.width > 30 ? 0.5 : 1;
-        const iw = img.width * s, ih = img.height * s;
-        E.ctx.drawImage(img, Math.round(122 - iw / 2), Math.round(y + 17 - ih / 2), iw, ih);
-        E.text(F.name, 140, y + 3, { color: C.plum, fit: 104 });
-        E.text(F.desc, 140, y + 18, { color: C.ink, fit: 158 });
-        if (F.unique && room.owned[id]) E.text(G.t('已擁有'), 298, y + 3, { color: C.red, align: 'right' });
-        else coinLabel(298, y + 5, F.price, 'right');
-        if (on) heartCursor(96, y + 13);
-      }
-      if (this.scroll > 0) E.text('▲', 300, 40, { color: C.pink });
-      if (this.scroll + 4 < list.length) E.text('▼', 300, 196, { color: C.pink });
+    note(str,y,h){
+      const lines=E.wrap(str,104),dy=Math.min(13,Math.floor(h/Math.max(lines.length,1)));
+      if(dy<10){marquee(str,206,y,102,C.ink);return}
+      lines.forEach((l,i)=>E.text(l,206,y+dy*i,{fit:102,size:10,color:C.ink}));
     },
-    drawFood() {
-      E.text(G.t('甜點補給'), 106, 30, { color: C.red, size: 14 });
-      E.text(G.t('效果只維持到下一個委託'), 306, 32, { color: C.dim, align: 'right' });
-      G.MENU_FOOD.forEach((f, i) => {
-        const y = 52 + i * 36;
-        const on = this.focus === 'list' && i === this.row;
-        E.panel(104, y, 202, 32, on ? '#fff' : C.paper2, on ? C.red : C.pink);
-        E.ctx.drawImage(E.spr.items[f.icon], 110, y + 8);
-        E.text(f.name, 132, y + 4, { color: C.plum });
-        E.text(f.desc, 132, y + 18, { color: C.ink, fit: 136 });
-        if (SAVE.buffs[f.id]) E.text(G.t('已點'), 298, y + 10, { color: C.red, align: 'right' });
-        else coinLabel(298, y + 12, f.price, 'right');
-        if (on) heartCursor(96, y + 12);
+    drawGachaPanel(){
+      E.text(G.t('轉出小獎品'),257,30,{align:'center',fit:98,color:C.red});
+      E.panel(205,47,105,23,'#ffddcc','#d29077');
+      E.text(G.t('轉一次'),210,53,{fit:51,color:C.ink});coinLabel(304,54,G.GACHA_PRICE,'right');
+      ['零錢包・小禮物','甜點券・金幣袋','卡片・家具','大獎 1000G'].forEach((v,i)=>{
+        const y=74+i*28;
+        E.rect(205,y,104,27,i%2?'#ffe5d8':'#fff8e9');
+        drawCapsule(214,y+13,6,i+1,this.t,0);
+        E.text(G.RARE_NAME[i+1],225,y+2,{color:'#a32859',small:true});
+        E.text(G.t(v),225,y+14,{color:C.ink,fit:81,size:10});
       });
+      E.panel(205,190,104,23,'#b52253','#e28978');
+      E.text((this.focus==='list'?G.t('按 Z 轉扭蛋！'):({zh:'Z 進入',ja:'Z 決定',en:'Z Enter'})[LANG]),257,196,{align:'center',color:'#fff6d4',fit:98});
     },
-    drawUpgrades() {
-      E.text(G.t('女僕強化'), 106, 30, { color: C.red, size: 14 });
-      E.text(G.t('永久效果'), 306, 32, { color: C.dim, align: 'right' });
-      G.UPGRADES.forEach((u, i) => {
-        const y = 52 + i * 36;
-        const on = this.focus === 'list' && i === this.row;
-        const lv = SAVE.upgrades[u.id];
-        E.panel(104, y, 202, 32, on ? '#fff' : C.paper2, on ? C.red : C.pink);
-        E.ctx.drawImage(E.spr.items[u.icon], 110, y + 8);
-        E.text(u.name, 132, y + 4, { color: C.plum, fit: 74 });
-        E.text(u.desc, 132, y + 18, { color: C.ink, fit: 124 });
-        for (let p = 0; p < u.prices.length; p++) E.rect(210 + p * 8, y + 7, 6, 6, p < lv ? C.red : '#e8cbd6');
-        if (lv >= u.prices.length) E.text('MAX', 298, y + 18, { color: C.red, align: 'right' });
-        else coinLabel(298, y + 18, u.prices[lv], 'right');
-        if (on) heartCursor(96, y + 12);
+    drawCardPanel(){
+      const owned=G.CARDS.filter(c=>SAVE.cards[c.id]).length;
+      E.text(G.t('收集 {n}/{total}',{n:owned,total:G.CARDS.length}),257,30,{align:'center',fit:102,color:C.red});
+      [[G.t('抽 1 張'),G.CARD_PRICE],[G.t('抽 5 張'),G.CARD_PRICE5],[G.t('卡片圖鑑・編組牌組'),null]].forEach(([label,price],i)=>{
+        const y=46+i*23,on=this.focus==='list'&&i===this.row;
+        E.panel(205,y,105,21,on?'#fff':'#ffe1d4',on?C.red:'#dd9586');
+        E.text(label,210,y+5,{color:C.plum,fit:price?53:96,size:10});
+        if(price)coinLabel(305,y+6,price,'right');if(on)heartCursor(199,y+6);
       });
-    },
-    drawGachaPanel() {
-      const t = this.t;
-      E.text(G.t('扭蛋機'), 106, 30, { color: C.red, size: 14 });
-      E.text(G.t('轉出小獎品'), 306, 32, { color: C.dim, align: 'right' });
-      drawCapsuleMachine(108, 50, t, 0, false);
-      E.text(G.t('轉一次'), 184, 54, { color: C.ink });
-      coinLabel(226, 56, G.GACHA_PRICE);
-      const n = wrapLines([G.t('金幣、禮物、甜點券、家具，運氣好還能抽到卡片或大獎！')], 184, 72, C.ink, 15, 122);
-      // what can come out, by colour
-      const rows = [[1, G.t('零錢包・小禮物')], [2, G.t('甜點券・金幣袋')], [3, G.t('卡片・家具')], [4, G.t('大獎 1000G')]];
-      rows.forEach(([r, label], i) => {
-        const y = 80 + n * 15 + i * 13;
-        drawCapsule(190, y + 5, 4, r, t, 0);
-        E.text(G.RARE_NAME[r] + ' ' + label, 198, y, { color: C.dim, fit: 106 });
+      ['N 48%','R 32%','SR 16%','SSR 4%'].forEach((v,i)=>{
+        const x=205+i%2*52,y=117+Math.floor(i/2)*14;
+        E.rect(x,y,51,13,['#f8e3ce','#cfebef','#ecdafa','#ffcbd6'][i]);
+        E.text(v,x+25,y+2,{align:'center',fit:48,color:'#532846',small:true})
       });
-      const py = Math.max(176, 80 + n * 15 + rows.length * 13 + 2);
-      if (this.focus === 'list' && (t >> 5) % 2 === 0) E.text(G.t('按 Z 轉扭蛋！'), 184, py, { color: C.red });
-      else if (this.focus !== 'list') E.text(G.t('按 → 或 Z 進入'), 184, py, { color: C.dim });
+      E.text(G.t('抽 5 張一定有 SR 以上的卡！'),257,147,{align:'center',size:10,fit:104,color:C.red});
+      const deck=(SAVE.deck||[]).map(id=>G.CARDS.find(c=>c.id===id)).filter(Boolean);
+      E.text(G.t('牌組')+' '+deck.length+'/'+G.DECK_SIZE,206,161,{color:C.red,fit:102,size:10});
+      if(deck.length)this.note(deckText(deck),175,41);else ({zh:['每次委託最多帶 3 張','重複卡片退還金幣'],ja:['依頼に最大 3 枚','重複分はコイン還元'],en:['Equip up to 3 cards','Duplicates refund','coins']})[LANG].forEach((v,i)=>E.text(v,206,175+i*13,{color:C.ink,fit:102,size:10}));
     },
-    drawCardPanel() {
-      const t = this.t;
-      E.text(G.t('抽卡片'), 106, 30, { color: C.red, size: 14 });
-      const owned = G.CARDS.filter((c) => SAVE.cards[c.id]).length;
-      E.text(G.t('收集 {n}/{total}', { n: owned, total: G.CARDS.length }), 306, 32, { color: C.dim, align: 'right' });
-      drawPackArt(112, 52, 56, 76, t, 0);
-      const items = [[G.t('抽 1 張'), G.CARD_PRICE], [G.t('抽 5 張'), G.CARD_PRICE5], [G.t('卡片圖鑑・編組牌組'), null]];
-      items.forEach(([label, price], i) => {
-        const y = 52 + i * 26;
-        const on = this.focus === 'list' && i === this.row;
-        E.panel(180, y, 126, 22, on ? '#fff' : C.paper2, on ? C.red : C.pink);
-        E.text(label, 186, y + 5, { color: C.plum, fit: price != null ? 72 : 114 });
-        if (price != null) coinLabel(300, y + 7, price, 'right');
-        if (on) heartCursor(172, y + 7);
-      });
-      E.text('N 48%  R 32%  SR 16%  SSR 4%', 106, 134, { color: C.dim });
-      E.text(G.t('抽 5 張一定有 SR 以上的卡！'), 106, 148, { color: C.red, fit: 200 });
-      const deck = (SAVE.deck || []).map((id) => G.CARDS.find((c) => c.id === id)).filter(Boolean);
-      if (!deck.length) {
-        wrapLines([G.t('放進牌組的卡片（最多 3 張）會在每次委託發揮效果。重複的卡會退還金幣。')], 106, 163, C.ink, 13, 200);
-        E.text(G.t('牌組') + '：' + G.t('（空）'), 106, 204, { color: C.red, fit: 200 });
-      } else {
-        // with a deck, what it does takes the place of the rules
-        E.text(G.t('牌組') + ' ' + deck.length + '/' + G.DECK_SIZE, 106, 164, { color: C.red });
-        wrapLines([deckText(deck)], 106, 179, C.ink, 13, 200);
-      }
-    },
+
     // the capsule show (see updateGacha for the beats)
     drawGachaReveal() {
       const g = this.gacha;
@@ -2371,41 +2445,95 @@
     for (const sx of [x + 6, x + 57]) for (const sy of [y + 66, y + 110]) { E.rect(sx, sy, 2, 2, '#f0f0ff'); E.rect(sx, sy + 1, 2, 1, '#8a86a8'); }
     // coin slot with its price
     E.rect(x + 9, y + 66, 18, 12, '#1b1933'); E.rect(x + 10, y + 67, 16, 10, '#ffce70'); E.rect(x + 10, y + 67, 16, 2, '#fff3a0'); E.rect(x + 16, y + 69, 4, 6, '#1b1933');
-    E.text('100', x + 18, y + 80, { color: C.white, align: 'center', small: true });
+    E.text(String(G.GACHA_PRICE), x + 18, y + 80, { color: C.white, align: 'center', small: true });
     // the crank: a gold boss and a handle turned by quarters, a white knob
     pixDisc(x + 46, y + 74, 7, '#1b1933'); pixDisc(x + 46, y + 74, 6, '#ffce70'); pixDisc(x + 45, y + 73, 2, '#fff3a0');
     alpha(0.3, () => pixDisc(x + 46, y + 75, 6, '#8a4a00', 2, 6));
     const ang = [[0, -1], [1, 0], [0, 1], [-1, 0]][crank % 4];
     for (let i = 0; i <= 9; i++) E.rect(x + 45 + ang[0] * i, y + 73 + ang[1] * i, 3, 3, i > 7 ? '#ffffff' : '#c8c8dc');
-    // chute: a dark mouth with a flap and its shadow
-    E.rect(x + 22, y + 96, 20, 16, '#1b1933');
-    E.rect(x + 24, y + 98, 16, 12, '#5a1428');
-    E.rect(x + 24, y + 98, 16, 2, '#ffb2ad');
-    alpha(0.5, () => E.rect(x + 24, y + 100, 16, 3, '#1b1933'));
-    E.rect(x + 23, y + 106, 18, 4, '#c8c8dc'); E.rect(x + 23, y + 106, 18, 1, '#f2f5ff'); E.rect(x + 23, y + 109, 18, 1, '#6e7596');
+    // Curved glass reflections, enamel trim, silver crank and chute.
+    for(let j=-23;j<23;j++){
+      const a=Math.round(Math.sqrt(26*26-j*j));
+      E.rect(cx-a,y+30+j,j<-7?2:1,1,'rgba(255,255,255,.75)');
+      E.rect(cx+a-1,y+30+j,2,1,'rgba(55,87,149,.26)');
+    }
+    for(const d of [-1,1]){
+      pixDisc(cx+7*d,y+3,4,'#822245');pixDisc(cx+7*d,y+2,3,'#fa5579');
+      E.rect(cx+7*d-1,y,2,1,'#ffdcc9');
+      const l=cx+d*24;
+      E.rect(l-2,y+63,4,46,'#902350');E.rect(l-1,y+63,2,46,'#f9a166');
+      E.rect(l-1,y+63,1,44,'#ffeec3');
+      for(let j=0;j<4;j++)E.rect(l-1,y+66+j*12,2,2,'#fff6d4');
+      E.rect(l-3,y+115,7,3,'#552445');
+    }
+    pixDisc(cx,y+3,4,'#8b3251');pixDisc(cx,y+2,3,'#ffcf5a');pixDisc(cx-1,y+1,1,'#fffcd8');
+    for(let i=0;i<8;i++)E.rect(x+3+i*8,y+53,4,2,(Math.floor(t/9)+i)%4?'#9b375b':'#fff7af');
+    const hx=x+46,hy=y+74;
+    pixDisc(hx,hy,9,'#712044');pixDisc(hx,hy,8,'#fff2c6');pixDisc(hx,hy,7,'#8592ac');pixDisc(hx,hy-1,6,'#deeaff');
+    for(let i=-4;i<=9;i++)pixDisc(hx+ang[0]*i,hy+ang[1]*i,2,'#555171');
+    for(let i=-4;i<=9;i++)pixDisc(hx+ang[0]*i,hy+ang[1]*i-1,1,'#fffcf5');
+    pixDisc(hx,hy,3,'#bd3658');pixDisc(hx-1,hy-1,1,'#ffc8be');
+    E.panel(cx-16,y+91,32,22,'#ffce89','#80304c',{shine:'#fffbd7'});
+    E.panel(cx-13,y+94,26,16,'#351e3d','#ab4b64',{shine:'#5e3455'});
+    E.rect(cx-11,y+96,22,3,'#71405e');E.rect(cx-11,y+96,22,1,'#e6a5af');
+    E.rect(cx-12,y+106,24,3,'#af91aa');E.rect(cx-12,y+106,24,1,'#fff3df');
+    for(let i=0;i<3;i++)E.rect(cx-3+i,y+87+i,7-i*2,1,'#fff2c5');
+
   }
   // the card pack: foil with a lace-heart crest and a gold strip that tears off (open 0-1)
+  function foilType(label,cx,y,col){
+    const font={G:'74557',I:'72227',H:'55755',L:'44447',P:'75744',R:'75765',D:'65556',C:'74447',A:'25755',F:'74644',E:'74647',S:'74717',W:'55557',T:'72222',B:'65656',O:'75557',M:'57755',' ':'00000'};
+    let x=cx-label.length*2;
+    for(const ch of label){
+      const rows=font[ch];
+      for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(rows[j]&(4>>i))E.rect(x+i,y+j,1,1,col);
+      x+=4;
+    }
+  }
+
   function drawPackArt(x, y, w, h, t, open) {
-    const shine = Math.floor(t / 4) % (w + 20);
-    const top = Math.round(open * 22);
-    E.panel(x, y + 10, w, h - 10, '#ffb2ad', '#a8285a', {});
-    E.rect(x + 3, y + 13, w - 6, h - 16, '#ffd0e0');
-    for (let i = 0; i < w - 6; i += 6) E.rect(x + 3 + i, y + 13, 3, h - 16, '#ffc0d4');
-    // the foil darkens along the bottom and the right, and a highlight sweeps across it
-    alpha(0.2, () => { E.rect(x + 3, y + h - 16, w - 6, 13, '#a8285a'); E.rect(x + w - 10, y + 13, 7, h - 16, '#a8285a'); });
-    if (shine < w - 6) { E.rect(x + 3 + shine, y + 13, 2, h - 16, '#ffffff'); alpha(0.45, () => E.rect(x + 5 + shine, y + 13, 2, h - 16, '#ffffff')); }
-    // the crest: a cream medallion with a gold rim behind the heart
-    const mx = Math.round(x + w / 2), my = Math.round(y + h / 2 + 2);
-    pixDisc(mx, my, 11, '#a8285a'); pixDisc(mx, my, 10, '#ffce70'); pixDisc(mx, my, 8, '#fff6e6');
-    alpha(0.35, () => pixDisc(mx, my, 8, '#e8b8cc', 3, 8));
-    E.ctx.drawImage(E.spr.fx.bigHeart.love, mx - 5, my - 7);
-    // the strip: a gold band with a lace edge, torn along a zigzag once it opens
-    E.panel(x, y - top, w, 14, '#ffce70', '#a8285a', {});
-    E.rect(x + 4, y + 5 - top, w - 8, 2, '#fff3a0');
-    for (let i = 2; i < w - 2; i += 4) E.rect(x + i, y + 12 - top, 2, 1, '#fff6e6');
-    if (open > 0) for (let i = 0; i < w; i += 4) { E.rect(x + i, y + 13 - top, 2, 2, '#ffce70'); E.rect(x + i + 2, y + 13 - top, 2, 1, '#c8860c'); }
-    E.text('MAID', x + w / 2, y + h - 22, { color: '#a8285a', align: 'center', small: true });
-    E.text('CARDS', x + w / 2, y + h - 14, { color: '#a8285a', align: 'center', small: true });
+    const mx=x+w/2,my=y+34,top=Math.round(open*22);
+    const seal=(by)=>{
+      E.rect(x,by,w,7,'#62284f');
+      E.rect(x+1,by+1,w-2,5,'#ffce73');
+      for(let i=2;i<w-2;i+=3){
+        E.rect(x+i,by+1,1,5,'#c96b57');E.rect(x+i+1,by+1,1,4,'#fff1a9');
+      }
+      E.rect(x+1,by+5,w-2,1,'#ed8f61');
+    };
+    E.panel(x,y+9,w,h-10,'#902752','#462143',{shine:'#ffe794'});
+    for(let j=0;j<58;j++){
+      const v=Math.sin(j*.054);
+      E.rect(x+2,y+11+j,w-4,1,'rgb('+Math.round(135+105*v)+','+Math.round(29+43*v)+','+Math.round(83+41*v)+')');
+      for(let i=(j%10);i<w-4;i+=10)E.rect(x+2+i,y+11+j,1,1,'#ffac9c');
+    }
+    for(const side of [x+3,x+w-5]){
+      E.rect(side,y+11,2,h-18,'#f39387');
+      for(let j=13;j<h-7;j+=4)E.rect(side,y+j,2,1,'#fff5c2');
+    }
+    pixDisc(mx,my,17,'#79244c');pixDisc(mx,my,16,'#ffce6b');pixDisc(mx,my,15,'#fff4d9');
+    pixDisc(mx,my,13,'#ffa5ae');
+    // Berry's bomb emblem and fuse
+    E.rect(mx+4,my-9,6,2,'#4b2545');E.rect(mx+8,my-12,2,4,'#4b2545');
+    pixDisc(mx,my+1,10,'#392342');pixDisc(mx-1,my,8,'#63436f');
+    E.ctx.drawImage(E.spr.fx.bigHeart.love,mx-5,my-5,11,10);
+    for(const [dx,dy] of [[9,-12],[-17,6],[17,5],[-13,-10]]){
+      const r=1+Math.round((1+Math.sin(t*.09+dx))*.65);
+      E.rect(mx+dx-r,my+dy,2*r+1,1,'#ffefae');E.rect(mx+dx,my+dy-r,1,2*r+1,'white');
+    }
+    E.panel(x+2,y+50,w-4,16,'#72224c','#ffc273',{shine:'#fff4c2'});
+    foilType('SWEET BOMB',mx,y+56,'#ffedb3');
+    
+    seal(y+h-7);seal(y-top);
+    E.rect(x+1,y+7-top,w-2,4,'#ff8593');
+    for(let i=1;i<w-2;i+=4)E.rect(x+i,y+10-top,2,2,'#ffebc3');
+    if(open)E.rect(x+2,y+10,w-4,2,'#522244');
+    const flash=(t%132)-30;
+    for(let j=13;j<h-7;j++){
+      const u=flash-Math.floor(j*.46);
+      if(u>=2&&u<w-6)E.rect(x+u,y+j,4,1,'rgba(255,255,255,.26)');
+    }
+
   }
   // a card face down: pink foil with a lace border and the heart crest
   function drawCardBack(x, y, w, h, t) {
@@ -2580,6 +2708,7 @@
       this.usedBuffs = Object.keys(buffs).filter((k) => buffs[k]);
       SAVE.buffs = {};
       persist();
+      if(!stillResult.matches&&E.animOn!==false)this.encoreBackdrops=['win','fail'].map(kind=>{const im=new Image();im.src='tools/sweet-bomb-11/encore17/'+SAVE.maid+'-'+kind+'.webp';return im});
       this.world = new G.World({
         mode: 'story', stage: def, theme: def.theme, layout: def.layout, decor: def.decor, soft: def.soft, items: def.items,
         enemies: def.enemies, dust: def.dust, time: def.time + (fx.time || 0), boss: def.boss || null, partMul: fx.part || 1,
@@ -2629,11 +2758,15 @@
       }
       if (w.state === 'clear') {
         if (w.stateT === 1) { A.stopMusic(); A.playMusic('clear'); }
-        if (w.stateT > 170) E.go(SC.result, { stage: this.stageIndex, world: w });
+        const actor=w.maids[0]?.maidKey;
+        if (encoreCast[actor] && w.stateT===20+encoreCast[actor].cue) A.sfx(actor+'Win');
+        if (w.stateT > 198) E.go(SC.result, { stage: this.stageIndex, world: w });
       }
       if (w.state === 'fail') {
         if (w.stateT === 1) { A.stopMusic(); A.playMusic('fail'); }
-        if (w.stateT > 150) E.go(SC.gameover, { stage: this.stageIndex, world: w });
+        const actor=w.maids[0]?.maidKey;
+        if (encoreCast[actor] && w.stateT===20+encoreCast[actor].cue) A.sfx(actor+'Loss');
+        if (w.stateT > 186) E.go(SC.gameover, { stage: this.stageIndex, world: w });
       }
     },
     drawTutorial() {
@@ -2668,11 +2801,7 @@
       // banner
       E.rect(0, 0, 240, 16, '#141329'); E.rect(0, 15, 240, 1, '#c78553');
       edgeBar({ y: 0, h: 16, rule: 15 });
-      const idW = E.text(this.def.id, 6, 5, { color: C.pink });
-      E.text(this.def.title, 12 + idW, 2, { color: C.white });
-      const tl = Math.max(0, Math.ceil(w.timeLeft / 60));
-      const mm = Math.floor(tl / 60), ss = String(tl % 60).padStart(2, '0');
-      E.text(mm + ':' + ss, 234, 5, { color: tl <= 30 && (E.frame >> 4) % 2 ? C.red : C.gold, align: 'right' });
+      E.orderHeader(this.def.id,this.def.title,Math.max(0,Math.ceil(w.timeLeft/60)));
       // bottom strip
       E.rect(0, 224, 240, 16, '#141329'); E.rect(0, 224, 240, 1, '#c78553');
       edgeBar({ y: 224, h: 16, rule: 224 });
@@ -2700,28 +2829,12 @@
         E.text(this.def.id + '  ' + this.def.title, x + 120, 98, { color: C.white, align: 'center', size: 14 });
         E.text(t < 70 ? 'READY...' : 'START!', x + 120, 118, { color: t < 70 ? C.gold : C.red, align: 'center', scale: 1 });
       }
-      if (w.state === 'clear' && w.stateT > 20) {
-        const t = w.stateT - 20;
-        const s = t < 8 ? 3 : 2;
-        E.text(G.t('委託完成！'), 120, 86, { color: C.gold, outline: C.plum, align: 'center', scale: s, size: 14 });
-        if (t > 30) E.text('STAGE CLEAR', 120, 124, { color: C.white, outline: C.red, align: 'center', scale: 2 });
-      }
-      // her victory motion stays in front of the banner, wherever she stands
-      if (w.state === 'clear' && w.maids[0].alive) w.drawMaid(w.maids[0], 0, 16, true);
-      if (w.state === 'fail' && w.stateT > 30) {
-        E.text(G.t(w.failReason === 'time' ? '時間到了……' : '被炸飛了……'), 120, 96, { color: C.white, outline: C.plum, align: 'center', scale: 2, size: 12 });
-      }
+      if ((w.state==='clear'||w.state==='fail')&&w.stateT>20)playEncore(w);
       if (this.tutorial) this.drawTutorial();
       if (this.paused) {
         E.rect(0, 0, E.W, E.H, 'rgba(42,27,48,0.6)');
         E.artShade(0.4);
-        darkPanel(70, 70, 180, 96);
-        E.text(G.t('暫停'), 160, 76, { color: C.gold, align: 'center', size: 14 });
-        [G.t('繼續'), G.t('重新開始'), G.t('放棄委託')].forEach((s, i) => {
-          const y = 102 + i * 18;
-          E.text(s, 160, y, { color: i === this.pauseSel ? C.white : C.gray, align: 'center' });
-          if (i === this.pauseSel) heartCursor(120, y + 3);
-        });
+        E.orderPause(this.pauseSel,G.t('暫停'),[G.t('繼續'),G.t('重新開始'),G.t('放棄委託')]);
       }
     },
   };
@@ -2787,47 +2900,9 @@
     const hurt = m.burnT > 0;
     E.art('play-portrait', wornFace(m.maidKey,'face').src, x0 + 18 + (hurt ? ((E.frame >> 1) % 2 ? 1 : -1) : 0), 3, 59, 30, wornFace(m.maidKey,'face').crop, hurt ? 'sepia(0.7) brightness(0.45) contrast(1.3)' : null);
     E.rect(x0 + 3, 33, 74, 1, '#c78553');
-    // hearts
-    for (let i = 0; i < m.maxHearts; i++) ctx.drawImage(i < m.hearts ? E.spr.ui.heart : E.spr.ui.heartEmpty, x0 + 6 + (i % 8) * 9, 37 + ((i / 8) | 0) * 9);
-    // Honey's sugar shield: a pink bubble when it is up, an outline filling back in while it regrows
-    if (m.maidKey === 'honey') {
-      const sx = x0 + 6 + Math.min(m.maxHearts, 7) * 9, sy = 37;
-      const up = m.shield > 0;
-      E.rect(sx + 1, sy, 5, 7, '#141329'); E.rect(sx, sy + 1, 7, 5, '#141329');
-      E.rect(sx + 1, sy + 1, 5, 5, up ? '#ffb2ad' : '#5a4a60');
-      if (up) E.rect(sx + 2, sy + 2, 2, 1, '#ffffff');
-      else if (m.shieldCD > 0) {
-        const full = G.SKILL.shieldRecharge;
-        const h = Math.round(5 * (1 - Math.min(1, m.shieldCD / full)));
-        E.rect(sx + 1, sy + 6 - h, 5, h, '#c86a90');
-      }
-    }
-    // special: SP gauge and the skill's name
-    const ready = m.sp >= m.skillCost;
-    E.text('SP', x0 + 5, 51, { color: C.red });
-    E.bar(x0 + 19, 53, 55, 7, m.sp / 100, ready ? C.gold : '#d95359');
-    const threshold=x0+19+Math.round(54*Math.min(1,m.skillCost/100));
-    E.rect(threshold-1,51,3,1,'#4c283d');E.rect(threshold,52,1,2,'#4c283d');
-    E.rect(threshold,59,1,2,'#4c283d');E.rect(threshold-1,61,3,1,'#4c283d');
-    E.text(D.skill, x0 + 5, 63, { color: ready ? C.red : C.ink, fit: 70 });
-    // bombs, fire and speed in item slots
-    const stat = (icon, val, x) => { slot(x, 79, 24, 16); ctx.drawImage(E.spr.ui[icon], x + 3, 83); E.text(String(val), x + 20, 82, { color: C.text, align: 'right', small: true }); };
-    stat('bomb', m.bombs, x0 + 3);
-    stat('fire', m.fire, x0 + 28);
-    stat('speed', m.speedLv, x0 + 53);
-    // coins and monsters left
-    slot(x0 + 3, 98, 74, 16);
-    ctx.drawImage(E.spr.ui.coin, x0 + 7, 103);
-    E.text(String(w.stats.coins), x0 + 73, 101, { color: C.text, align: 'right' });
-    slot(x0 + 3, 116, 74, 16);
-    ctx.drawImage(E.spr.ui.enemy, x0 + 6, 121);
-    E.text('x' + w.enemiesLeft(), x0 + 73, 119, { color: C.red, align: 'right' });
-    // cleaning
-    E.text(G.t('打掃度'), x0 + 5, 135, { color: C.text });
-    const clean = w.stats.dustTotal ? w.stats.dustSwept / w.stats.dustTotal : 1;
-    E.text(Math.round(clean * 100) + '%', x0 + 75, 135, { color: C.red, align: 'right' });
-    E.bar(x0+5,151,70,8,clean,'#4ec6a4');
-    if(!w.freezeT&&!m.star) E.text(w.stats.dustSwept+' / '+w.stats.dustTotal,x0+40,164,{color:C.ink,align:'center'});
+    E.orderHearts(m,G.SKILL.shieldRecharge);
+    E.orderHUD(w,m,D.skill,m.skillCost);
+    if(!w.freezeT&&!m.star)E.orderRatio(w.stats.dustSwept,w.stats.dustTotal);
     if (w.freezeT > 0) { ctx.drawImage(E.spr.ui.clock, x0 + 5, 163); E.bar(x0 + 15, 163, 60, 5, w.freezeT / 330, '#9ff3ff'); }
     if (m.star > 0) { ctx.drawImage(E.spr.fx.star[0], x0 + 5, 171); E.bar(x0 + 15, 171, 60, 5, m.star / 480, C.gold); }
     // what she has picked up (kick, pierce with its level, line bomb), and a curse with the time it has left
@@ -2838,19 +2913,8 @@
     if (m.line) ability('line');
     if (m.glove) ability('glove');
     if (m.curse) { ability('skull'); E.bar(ax, 179, x0 + 75 - ax, 5, m.curse.t / 600, (E.frame >> 3) % 2 ? '#b08ae0' : '#6a4a9e'); }
-    // controls in a black box, like the original's soft-key strip
-    const touch = E.input.lastDevice === 'touch';
-    E.rect(x0 + 3, 186, 74, 51, '#201933');
-    for(let i=0;i<3;i++){
-      E.rect(x0+5,189+i*15,70,13,'#3c2a49');
-      E.rect(x0+5,189+i*15,1,13,['#ffa17e','#78d8ba','#b6a8cf'][i])
-    }
-    E.text(G.t(touch ? 'A 放炸彈' : 'Z 放炸彈'), x0 + 7, 190, { color: C.white, fit: 68 });
-    E.text(G.t(touch ? 'B 特技' : 'X 特技'), x0 + 7, 205, { color: C.white, fit: 68 });
-    E.text(G.t(touch ? '||暫停' : 'ESC 暫停'), x0 + 7, 220, { color: C.gray, fit: 68 });
   }
 
-  // ------------------------------------------------------------------ Result
   function pk_label() { return G.t('評價・好感加成'); }
   SC.result = {
     enter(arg) {
